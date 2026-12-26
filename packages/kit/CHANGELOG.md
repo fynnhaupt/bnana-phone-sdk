@@ -1,0 +1,21 @@
+# @bnana-phone/kit
+
+## 0.1.0-rc.0
+
+### Minor Changes
+
+- [#5](https://github.com/fynnhaupt/bnana-phone-sdk/pull/5) [`d5411c2`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/d5411c2d620d70aafe068d10bc578a82b791862b) Thanks [@fynnhaupt](https://github.com/fynnhaupt)! - Build apps in the way the phone is going to load them, and add the missing types:
+
+  - `app.js` has no imports any more: it takes React and the kit from the phone. Apps built with 0.0.0 can't be loaded.
+  - Imported images and fonts are files in `assets/`, no longer part of `app.js` and `app.css`.
+  - The build fails on workers, imports that would stay, and URLs that AmericasM refuses. The option `textLinks` is for links that are only text.
+  - `useNavigate` and `useParams` go from one screen of an app to another.
+  - `Picture` shows a photo, also one that the phone keeps itself and that has no URL.
+  - `useActionInput` gives a screen what another app asked for, and `finish` answers it.
+  - New action `contact.save`. For `chat.open` and `money.send` every input is optional.
+  - An action has a `status`, and `useAction` and the pickers take a `key`.
+
+### Patch Changes
+
+- Updated dependencies [[`713ec0e`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/713ec0e886462f4e23663aaab065eb5fcf6fc6bf), [`5b84356`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/5b8435692c2ff83b2bde3aa73bcd53b12f3468b5), [`33fa864`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/33fa864764c78c107971c25a6698d0a04089fad3)]:
+  - @bnana-phone/contracts@0.1.0-rc.0

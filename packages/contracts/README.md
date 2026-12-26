@@ -13,8 +13,10 @@ Types only: the package contains no runtime code. It needs no game, Node or DOM 
 ## Installation
 
 ```sh
-pnpm add -D @bnana-phone/contracts
+pnpm add -D @bnana-phone/contracts@rc
 ```
+
+This works once the first prerelease is out. Without `@rc` you get 0.0.0, which lacks much of what is described here.
 
 It needs TypeScript 5.4 or newer, and `moduleResolution` set to `bundler`, `node16` or `nodenext`.
 

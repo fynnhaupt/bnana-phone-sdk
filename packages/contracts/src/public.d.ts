@@ -11,7 +11,8 @@ export type Sent = Result<{ id: string }, 'unknown-character' | 'unknown-number'
 export interface PublicExports extends Pick<PhoneNews, 'notify' | 'findPlayer'> {
   /**
    * Adds an app to the phone. Its resource calls this when it starts, and again when
-   * `bnana-phone-data` does. Returns `false` if it is refused, and prints why.
+   * `bnana-phone-data` does. Returns `false` if it is refused, and prints why. The data resource finds
+   * out `resource` and `version` of a `RegisteredApp` itself, and ignores them if an app passes them.
    */
   registerApp(this: void, app: CustomApp): boolean;
 

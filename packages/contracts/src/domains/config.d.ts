@@ -44,7 +44,11 @@ export interface CatalogueApp {
   /** At most 140 characters. */
   about: string;
   maker: string;
-  isNew: boolean;
+  /**
+   * Since when the server has it: it is under "New" for 14 days. Left out, `bnana-phone-data` says when it
+   * first saw the app.
+   */
+  addedAt?: Time;
   badge: number;
 }
 

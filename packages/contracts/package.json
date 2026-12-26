@@ -1,0 +1,55 @@
+{
+  "name": "@bnana-phone/contracts",
+  "description": "The types of the contract between the Bnana Phone, its data resource and its adapter, for americasm.",
+  "version": "0.0.0",
+  "license": "MIT",
+  "author": {
+    "name": "Fynn Haupt",
+    "email": "fynn.haupt2@gmail.com",
+    "url": "https://fynnhaupt.de"
+  },
+  "keywords": [
+    "typescript",
+    "types",
+    "tstl",
+    "phone",
+    "americasm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fynnhaupt/bnana-phone-sdk",
+    "directory": "packages/contracts"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "type-check": "tsc && tsc -p tests/tstl",
+    "test": "node --test \"tests/*.test.ts\"",
+    "lint": "eslint --cache --max-warnings 0 --no-warn-ignored .",
+    "lint:fix": "eslint --cache --max-warnings 0 --no-warn-ignored --fix .",
+    "format": "prettier --check --ignore-unknown .",
+    "format:fix": "prettier --write --ignore-unknown ."
+  },
+  "devDependencies": {
+    "@americasm-sdk/tstl-types": "^1.0.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@typescript-to-lua/language-extensions": "^1.19.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.2",
+    "typescript-eslint": "^8.77.0",
+    "typescript-to-lua": "^1.37.6"
+  }
+}

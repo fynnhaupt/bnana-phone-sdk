@@ -1,0 +1,15 @@
+# dependencies and lock files
+node_modules/
+/pnpm-lock.yaml
+
+# output
+dist/
+
+# turbo
+.turbo/
+
+# each package checks its own files
+/packages/*/*
+
+# except this one, which changesets writes
+!/packages/*/CHANGELOG.md

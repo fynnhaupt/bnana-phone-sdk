@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true
+  },
+  // No DOM, Node or game types: the contract has to work without any of them.
+  "include": ["src", "tests/*.test-d.ts"]
+}

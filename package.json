@@ -1,0 +1,35 @@
+{
+  "name": "bnana-phone-sdk",
+  "description": "The npm packages for building on the Bnana Phone for americasm.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "type-check": "tsc",
+    "lint": "eslint --cache --max-warnings 0 --no-warn-ignored .",
+    "lint:fix": "eslint --cache --max-warnings 0 --no-warn-ignored --fix .",
+    "format": "prettier --check --ignore-unknown .",
+    "format:fix": "prettier --write --ignore-unknown .",
+    "test": "node --test \"scripts/**/*.test.ts\"",
+    "publish-package": "pnpm turbo run format lint type-check test && node scripts/publish.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "6.0.2",
+    "typescript-eslint": "^8.77.0"
+  },
+  "lint-staged": {
+    "*.{html,css,json,md,yml,yaml}": "prettier --write --ignore-unknown",
+    "*.{ts,tsx,mts,js,jsx,mjs}": "prettier --write --ignore-unknown"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

@@ -42,7 +42,7 @@ A Husky pre-commit hook runs lint-staged (Prettier only). The Check workflow run
 
 ## Releases
 
-Every change that should ship needs a changeset that names the affected packages. On push to `main`, the Deploy workflow opens a release PR; merging it publishes the packages via `pnpm publish-package` (the same tasks as the Check workflow, then `changeset publish`).
+Every change that should ship needs a changeset that names the affected packages. On push to `main`, the Deploy workflow opens a release PR; merging it publishes the packages via `pnpm publish-package` (the same tasks as the Check workflow, then `changeset publish`). `.changeset/pre.json` keeps the repository in prerelease mode: versions end in `-rc.<n>` and get the npm tag `rc`, not `latest`.
 
 npm login is trusted publishing, without a token: each package on npmjs.com names this repository, `deploy.yaml` and the environment `Deploy`. So don't rename either.
 

@@ -1,6 +1,7 @@
 import type { Action, Empty, Time } from '../basics.js';
 
 export interface CallRecord {
+  /** The id of the call. */
   id: string;
   /** Left out for a hidden number. */
   number?: string;
@@ -9,7 +10,7 @@ export interface CallRecord {
   type: 'incoming' | 'outgoing' | 'missed';
   startedAt: Time;
   endedAt: Time;
-  /** How long the two talked. */
+  /** How long the two talked, rounded up. */
   minutes: number;
 }
 
@@ -44,6 +45,7 @@ export interface CallsDomain {
     recentsSeenAt: Time;
   };
   actions: {
+    /** If it fails, the data resource saves a record all the same. */
     start: Action<
       { id: string; number: string; isNumberHidden: boolean },
       { call: RunningCall },

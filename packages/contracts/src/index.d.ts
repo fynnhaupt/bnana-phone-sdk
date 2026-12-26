@@ -16,6 +16,7 @@ export type * from './domains/calendar.js';
 export type * from './domains/photos.js';
 export type * from './domains/mail.js';
 export type * from './domains/ads.js';
+export type * from './apps.js';
 export type * from './core.js';
 export type * from './adapter.js';
 export type * from './public.js';

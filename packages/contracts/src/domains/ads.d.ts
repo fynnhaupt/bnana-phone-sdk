@@ -12,6 +12,7 @@ export interface Ad {
   postedAt: Time;
   /** In place of the picture. */
   icon: IconName;
+  /** As `image` of a `Photo`. */
   image?: string;
 }
 

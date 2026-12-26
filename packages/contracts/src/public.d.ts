@@ -1,3 +1,4 @@
+import type { CustomApp } from './apps.js';
 import type { PhonePlayer, Result } from './basics.js';
 import type { PhoneNews } from './core.js';
 import type { CalendarEvent } from './domains/calendar.js';
@@ -8,6 +9,12 @@ import type { MessageContent } from './domains/messages.js';
 export type Sent = Result<{ id: string }, 'unknown-character' | 'unknown-number' | 'invalid'>;
 
 export interface PublicExports extends Pick<PhoneNews, 'notify' | 'findPlayer'> {
+  /**
+   * Adds an app to the phone. Its resource calls this when it starts, and again when
+   * `bnana-phone-data` does. Returns `false` if it is refused, and prints why.
+   */
+  registerApp(this: void, app: CustomApp): boolean;
+
   /** `player` is left out if the character isn't on the server. */
   findNumber(this: void, number: string): { characterId: string; player?: PhonePlayer } | undefined;
   /** The number of a character, which gets one if it has none. */

@@ -13,3 +13,14 @@ export function provide(this: void, bank: Provider<'bank'>): void {
   // @ts-expect-error -- only the adapter provides domains
   exports['bnana-phone-data'].provide('bank', bank);
 }
+
+exports['bnana-phone-data'].registerApp({
+  id: 'my-app',
+  name: 'My App',
+  icon: 'star',
+  color: 'blue',
+  kit: 1,
+  module: 'dist/ui/app.js',
+  styles: 'dist/ui/app.css',
+  handles: { 'photo.share': 'NewPost' }
+});

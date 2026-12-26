@@ -1,9 +1,11 @@
 import type { Action, Empty, Place, Time } from '../basics.js';
 
 export type MessageContent =
+  /** At most 500 characters. */
   | { type: 'text'; text: string }
   | { type: 'location'; place: Place }
   | { type: 'contact'; name: string; number: string }
+  /** As `image` of a `Photo`. */
   | { type: 'photo'; image: string }
   | { type: 'note'; text: string };
 
@@ -19,8 +21,9 @@ export interface Chat {
   id: string;
   /** The other person. Left out for a group. */
   number?: string;
-  /** The numbers of the others in a group. */
+  /** The numbers of the others in a group, which has at most 20 members with the player. */
   members: string[];
+  /** At most 30 characters. */
   groupName: string;
   lastMessage?: Message;
   unread: number;
@@ -28,6 +31,10 @@ export interface Chat {
 }
 
 export interface MessagesDomain {
+  /**
+   * The data resource leaves out messages of blocked numbers: in `lastMessage`, `unread`,
+   * `loadMessages` and the events.
+   */
   snapshot: { chats: Chat[] };
   actions: {
     /** The newest ones, or with `before` those before that message. The oldest first, at most 50. */

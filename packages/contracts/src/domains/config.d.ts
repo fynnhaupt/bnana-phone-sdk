@@ -2,7 +2,7 @@ import type { AppColor, Empty, IconName, Time } from '../basics.js';
 import type { HomeLayout } from './home.js';
 import type { Settings } from './settings.js';
 
-export type AppId =
+export type BuiltInAppId =
   | 'app-store'
   | 'bank'
   | 'browser'
@@ -21,6 +21,9 @@ export type AppId =
   | 'radio'
   | 'settings'
   | 'weather';
+
+/** A built-in app, or the id of a custom one. */
+export type AppId = BuiltInAppId | (string & {});
 
 export interface Service {
   id: string;
@@ -84,6 +87,8 @@ export interface ConfigDomain {
   snapshot: {
     /** Apps this server doesn't have. Phone, Messages and Settings always stay. */
     hiddenApps: AppId[];
+    /** Which app opens for an action: its name, such as `photo.pick`, and the id of the app. */
+    defaultApps?: Record<string, string>;
     /** For a new phone. Left out, it is the layout of core. */
     defaultLayout?: HomeLayout;
     /** For a new phone and after a reset. What is left out is as in core. */

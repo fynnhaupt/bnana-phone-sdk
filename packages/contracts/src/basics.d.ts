@@ -16,20 +16,26 @@ export interface Position {
 
 export interface Place {
   id: string;
+  /** At most 30 characters if a player names it. */
   name: string;
   area?: string;
   /** Left out if it isn't known. */
   position?: Position;
 }
 
-/** What an action takes, what it answers with, and how it can fail. */
+/**
+ * What an action takes, what it answers with, and how it can fail. An id in a payload has at most 64
+ * characters. An answer has to stay below 64 KiB; for a snapshot there is no such limit, as core
+ * sends it in parts.
+ */
 export interface Action<Payload = Empty, Data = Empty, Failure extends string = never> {
   payload: Payload;
   data: Data;
   error: Failure;
 }
 
-export type CoreError = 'no-provider' | 'invalid' | 'failed' | 'timeout';
+/** What core itself answers. `too-many-requests`: the player asked too often in a short time. */
+export type CoreError = 'no-provider' | 'invalid' | 'failed' | 'timeout' | 'too-many-requests';
 
 export type Result<Data, Failure extends string> =
   { ok: true; data: Data } | { ok: false; error: Failure };

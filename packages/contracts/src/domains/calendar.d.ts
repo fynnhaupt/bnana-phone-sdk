@@ -10,7 +10,7 @@ export interface CalendarEvent {
   color: AppColor;
   startsAt: Time;
   place?: Place;
-  /** The number of who made it, left out for the city. */
+  /** The number of who made it, also if that is the player. Left out for the city. */
   host?: string;
   /** Left out for an event without invitation. */
   myAnswer?: InvitationAnswer;
@@ -22,6 +22,7 @@ export interface CalendarEvent {
 }
 
 export interface CalendarDomain {
+  /** From 31 days ago on. */
   snapshot: { events: CalendarEvent[] };
   actions: {
     add: Action<

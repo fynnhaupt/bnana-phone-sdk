@@ -1,6 +1,8 @@
 import type { Action, Empty, Place, Time } from '../basics.js';
 
 export interface SavedPlace extends Place {
+  /** The place of `world` it was saved from. */
+  placeId?: string;
   addedAt: Time;
   /** The number of who sent it. Left out for a spot the player saved. */
   from?: string;

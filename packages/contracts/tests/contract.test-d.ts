@@ -5,16 +5,23 @@ import type {
   ActionHandler,
   AdapterDomain,
   AdapterExports,
+  AppId,
+  BuiltInAppId,
   Contact,
+  CoreError,
   CoreExports,
+  CustomApp,
   DataResource,
   Domains,
   Empty,
   EndReason,
   IdentityProvider,
+  Photo,
   Provider,
   PublicEvents,
+  RegisteredApp,
   Result,
+  SavedPlace,
   Sent,
   ServiceExports
 } from '@bnana-phone/contracts';
@@ -147,10 +154,45 @@ expect<
   >
 >();
 data.notify(1, { app: 'mail', title: 'New mail', body: '' });
-// @ts-expect-error -- no such app
-data.notify(1, { app: 'mails', title: 'New mail', body: '' });
+// The id of a custom app
+data.notify(1, { app: 'my-app', title: 'New post', body: '' });
+// @ts-expect-error -- an id is a string
+data.notify(1, { app: 1, title: 'New post', body: '' });
 
 declare const services: ServiceExports;
 export const onCall: PublicEvents['bnana-phone-data:serviceCall'] = (call) => {
   services.routeCall(call.id, call.from.source);
 };
+
+// --- Custom apps ---
+
+expect<Equal<AppId, BuiltInAppId | (string & {})>>();
+expect<Equal<Extract<BuiltInAppId, 'bank' | 'my-app'>, 'bank'>>();
+expect<Equal<Domains['config']['snapshot']['defaultApps'], Record<string, string> | undefined>>();
+
+const app = {
+  id: 'my-app',
+  name: 'My App',
+  icon: 'star',
+  color: 'blue',
+  kit: 1,
+  module: 'dist/ui/app.js'
+} satisfies CustomApp;
+
+data.registerApp({ ...app, styles: 'dist/ui/app.css', handles: { 'photo.share': 'NewPost' } });
+// @ts-expect-error -- another version of the kit
+data.registerApp({ ...app, kit: 2 });
+// @ts-expect-error -- the data resource finds out the resource, the app can't name another one
+data.registerApp({ ...app, resource: 'other', version: '1.0.0' });
+
+core.registerApp({ ...app, resource: 'my-app', version: '1.0.0' } satisfies RegisteredApp);
+core.unregisterApp('my-app');
+// @ts-expect-error -- core needs the resource and its version
+core.registerApp(app);
+
+// --- Photos, places and errors of core ---
+
+expect<Equal<ResultOf<'photos', 'add'>, Result<{ photo: Photo }, 'full'>>>();
+expect<Equal<ResultOf<'photos', 'loadImage'>, Result<{ data: string }, 'photo-gone'>>>();
+expect<Equal<SavedPlace['placeId'], string | undefined>>();
+expect<Equal<CoreError, 'no-provider' | 'invalid' | 'failed' | 'timeout' | 'too-many-requests'>>();

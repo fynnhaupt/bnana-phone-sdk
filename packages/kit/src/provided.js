@@ -74,6 +74,7 @@ export const provided = {
   ],
   '@bnana-phone/kit': [
     'Button',
+    'Picture',
     'Screen',
     'callResource',
     'phone',

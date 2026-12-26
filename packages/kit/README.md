@@ -49,6 +49,7 @@ The entry exports the app as `default`, with the screen it starts with:
 ```tsx
 import {
   Button,
+  Picture,
   Screen,
   callResource,
   phone,
@@ -62,7 +63,7 @@ function NewPost() {
   return (
     <Screen title="New post" back>
       <Button onClick={photo.open}>Choose photo</Button>
-      {photo.value && <img src={photo.value.image} alt="" />}
+      {photo.value && <Picture image={photo.value.image} alt="" />}
       <Button onClick={() => callResource('post', { image: photo.value?.image })}>Post</Button>
       <Button onClick={() => phone.call('555-0142')}>Call support</Button>
     </Screen>
@@ -74,7 +75,7 @@ export default { home: NewPost } satisfies PhoneApp;
 
 | Export                               | What it is for                                                                                   |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `Screen`, `Button`                   | The first components                                                                             |
+| `Screen`, `Button`, `Picture`        | The first components                                                                             |
 | `usePhotoPicker`, `useContactPicker` | Let the player choose something. The app gets only that                                          |
 | `useNavigate`, `useParams`           | [Go to another screen](#screens) of the app, and what this one was opened with                   |
 | `phone`                              | Hands something to another app: `sharePhoto`, `call`, `openChat`, `sendMoney`, and `setWaypoint` |
@@ -82,7 +83,9 @@ export default { home: NewPost } satisfies PhoneApp;
 | `useActionInput`                     | For a screen that does an action for another app: what it was asked for                          |
 | `callResource`                       | Calls a NUI callback of the app's own resource                                                   |
 
-Not designed yet: how the app's resource sends it news, and how an app shows a photo that the phone keeps itself, whose `image` is a reference such as `photo:<uuid>` and not a URL.
+Show a photo with `Picture`. The `image` of one that the phone keeps itself is not a URL but a reference such as `photo:<uuid>`, which an `<img>` can't show. Either is short enough to save and send.
+
+Not in this version: the app's resource can't send it news. The app asks with `callResource`, for example when it opens.
 
 ## Screens
 
@@ -156,7 +159,7 @@ An app never decides from `money.send` that it was paid: check that on the serve
 To do an action for other apps, name the screen in `handles` when the resource registers the app, such as `{ 'photo.share': 'NewPost' }`. The screen asks what it was opened for:
 
 ```ts
-const request = useActionInput<'photo.share'>();
+const request = useActionInput('photo.share');
 // request.input.image, and request.finish() when it is done
 ```
 

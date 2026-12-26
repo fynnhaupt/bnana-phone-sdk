@@ -2,6 +2,7 @@
 
 import {
   Button,
+  Picture,
   Screen,
   callResource,
   phone,
@@ -36,13 +37,13 @@ expect<Equal<ActionInput<'chat.open'>, { number?: string; text?: string }>>();
 function NewPost() {
   const photo = usePhotoPicker();
   // Opened by `photo.share` of another app.
-  const request = useActionInput<'photo.share'>();
+  const request = useActionInput('photo.share');
   const shared: string | undefined = request?.input.image;
 
   return (
     <Screen title="New post" back>
       <Button onClick={photo.open}>Choose photo</Button>
-      {photo.value && <img src={photo.value.image} alt="" />}
+      {photo.value && <Picture image={photo.value.image} alt="" />}
       {request && <Button onClick={request.finish}>Share {shared}</Button>}
       <Button onClick={() => callResource('post', { image: photo.value?.image })}>Post</Button>
       <Button onClick={() => phone.call('555-0142')}>Call support</Button>
@@ -95,11 +96,11 @@ export function useMistakes() {
   // @ts-expect-error -- the input is missing
   useAction('call.start').open();
   // @ts-expect-error -- who picks has to give what was picked
-  useActionInput<'contact.pick'>()?.finish();
+  useActionInput('contact.pick')?.finish();
   // @ts-expect-error -- not what was asked for
-  useActionInput<'contact.pick'>()?.finish({ image: '' });
+  useActionInput('contact.pick')?.finish({ image: '' });
   // @ts-expect-error -- the input of an action of another app has to be checked first
-  void useActionInput<'my-social:profile.open'>()?.input.userId;
+  void useActionInput('my-social:profile.open')?.input.userId;
   // @ts-expect-error -- params are text
   useNavigate().open('Post', { id: 1 });
   // @ts-expect-error -- picking takes no input
@@ -119,3 +120,6 @@ export const untitled = <Screen>Text</Screen>;
 
 // @ts-expect-error -- an app needs a screen to start with
 export const empty: PhoneApp = { screens: { NewPost } };
+
+// @ts-expect-error -- a picture needs a text for those who can't see it
+export const undescribed = <Picture image="photo:1" />;

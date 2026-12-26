@@ -9,6 +9,7 @@ function missing() {
 }
 
 export const Button = missing();
+export const Picture = missing();
 export const Screen = missing();
 export const callResource = missing();
 export const phone = missing();

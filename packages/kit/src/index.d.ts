@@ -38,6 +38,16 @@ export interface ButtonProps {
 
 export declare function Button(props: ButtonProps): ReactNode;
 
+export interface PictureProps {
+  /** As in `PickedPhoto`: a URL, or a reference `photo:<uuid>`. */
+  image: string;
+  /** What it shows, for those who can't see it. Empty if it only decorates. */
+  alt: string;
+}
+
+/** Shows a photo. An `<img>` can't show one that the phone keeps, as it only has its reference. */
+export declare function Picture(props: PictureProps): ReactNode;
+
 // --- Screens ---
 
 /**
@@ -62,8 +72,8 @@ export declare function useParams(): Partial<ScreenParams>;
 // --- Actions ---
 
 /**
- * `image` is a URL, or a reference `photo:<uuid>` to a photo that the phone keeps. How an app shows
- * the picture of a reference isn't designed yet.
+ * `image` is a URL, or a reference `photo:<uuid>` to a photo that the phone keeps. Both are short
+ * enough to save and send. Show it with `Picture`.
  */
 export type PickedPhoto = Pick<Photo, 'image'>;
 
@@ -158,10 +168,12 @@ export interface ActionRequest<Name extends ActionName> {
 }
 
 /**
- * For a screen that `handles` an action: what it was opened for. `undefined` if it was opened within
- * the app. The phone doesn't check that `Name` is the action, so give each one a screen of its own.
+ * For a screen that `handles` an action: what it was opened for. `undefined` if that was another
+ * action, or if it was opened within the app.
  */
-export declare function useActionInput<Name extends ActionName>(): ActionRequest<Name> | undefined;
+export declare function useActionInput<Name extends ActionName>(
+  name: Name
+): ActionRequest<Name> | undefined;
 
 /** Hands something over to another app, which opens with it filled in. */
 export interface Phone {

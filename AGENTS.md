@@ -7,7 +7,7 @@ Bnana Phone SDK: a monorepo of public npm packages for building on the Bnana Pho
 pnpm workspace, Turborepo, Node 26.
 
 - Language: TypeScript 6, in the exact version that `typescript-to-lua` asks for
-- Tooling: `eslint` (`typescript-eslint`, one config per package and one for the root), `prettier` (one config in the root), `husky`, `lint-staged`
+- Tooling: `eslint` (`typescript-eslint`, one config per package), `prettier` (one config in the root), `husky`, `lint-staged`
 - Releases: `@changesets/cli`, `@changesets/changelog-github`
 - Tests: Node's built-in runner, which runs TypeScript directly
 
@@ -17,7 +17,6 @@ There is no build step: the packages are handwritten `.d.ts` files, and plain `.
 
 - `packages/contracts/` — `@bnana-phone/contracts`: the types of the contract between core, data resource and adapter
 - `packages/kit/` — `@bnana-phone/kit`: the types for custom apps, and the Vite plugin that builds them
-- `scripts/` — `publish.ts` publishes and decides how to log in to npm, `npm-registry.ts` asks whether a package is on npm, with their tests
 - `.changeset/` — pending changesets and their config
 - `turbo.json` — the tasks Turborepo runs across packages; `//#` marks those of the root
 
@@ -37,17 +36,15 @@ Run from the root:
 | `pnpm turbo run test`       | Run the tests                         |
 | `pnpm changeset`            | Add a changeset                       |
 
-Without `turbo run`, a command covers only the files of the root. For one package, add a filter, such as `--filter @bnana-phone/kit`.
+For one package, add a filter, such as `--filter @bnana-phone/kit`.
 
 A Husky pre-commit hook runs lint-staged (Prettier only). The Check workflow runs `format`, `lint`, `type-check` and `test` on every PR.
 
 ## Releases
 
-Every change that should ship needs a changeset that names the affected packages. On push to `main`, the Deploy workflow opens a release PR; merging it publishes the packages via `pnpm publish-package` (the same tasks as the Check workflow, then `scripts/publish.ts`, which runs `changeset publish`).
+Every change that should ship needs a changeset that names the affected packages. On push to `main`, the Deploy workflow opens a release PR; merging it publishes the packages via `pnpm publish-package` (the same tasks as the Check workflow, then `changeset publish`).
 
-- npm login is trusted publishing. `NPM_PUSH_TOKEN`, a secret of the GitHub environment `Deploy`, is only for a package that isn't on npm yet. The README has the setup.
-- `scripts/publish.test.ts` runs the real `changeset publish` and `pnpm publish` against a registry of its own. When an update of either breaks it, how they log in has changed: read their source before you change the test.
-- Never put the token on a command line, in a file or in the log.
+npm login is trusted publishing, without a token: each package on npmjs.com names this repository, `deploy.yaml` and the environment `Deploy`. So don't rename either.
 
 ## Conventions
 

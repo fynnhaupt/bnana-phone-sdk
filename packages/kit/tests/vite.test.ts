@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { access, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { createRequire, SourceMap } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -10,7 +10,7 @@ import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import * as ReactDOM from 'react-dom';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { build, resolveConfig } from 'vite';
+import { build, resolveConfig, type BuildOptions } from 'vite';
 
 import { phoneApp, type PhoneAppOptions } from '@bnana-phone/kit/vite';
 
@@ -23,14 +23,14 @@ let outDir: string;
 let count = 0;
 
 /** Builds into a new folder, as Node keeps a module it has loaded. */
-async function buildApp(options: PhoneAppOptions) {
+async function buildApp(options: PhoneAppOptions, buildOptions: BuildOptions = {}) {
   const dir = path.join(outDir, String(count++));
   await build({
     root,
     configFile: false,
     logLevel: 'silent',
     plugins: [phoneApp(options)],
-    build: { outDir: dir, emptyOutDir: true }
+    build: { ...buildOptions, outDir: dir, emptyOutDir: true }
   });
   const found = await readdir(dir, { recursive: true, withFileTypes: true });
   const files = found
@@ -155,8 +155,25 @@ describe('phoneApp', () => {
     assert.deepEqual(files, ['app.js']);
   });
 
-  it('refuses a worker', async () => {
-    await assert.rejects(buildApp({ entry: 'src/with-worker.ts' }), /Workers, for example/);
+  for (const entry of ['with-worker', 'with-inline-worker', 'with-shared-worker']) {
+    it(`refuses the worker of ${entry}.ts`, async () => {
+      await assert.rejects(buildApp({ entry: `src/${entry}.ts` }), /AmericasM allows no workers/);
+    });
+  }
+
+  it('refuses the URL of a stylesheet', async () => {
+    await assert.rejects(
+      buildApp({ entry: 'src/with-style-url.ts' }),
+      /can't have the URL of \.\/styles\.css\?url/
+    );
+  });
+
+  it('refuses an app that still imports something', async () => {
+    const external = [/legacy/];
+    await assert.rejects(
+      buildApp({ entry: 'src/main.tsx' }, { rolldownOptions: { external } }),
+      /can't resolve imports, but app\.js still has some: .*legacy/
+    );
   });
 
   it('refuses what the phone does not provide', async () => {
@@ -177,12 +194,34 @@ describe('phoneApp', () => {
     );
   });
 
-  it('takes the scheme from a link that is only text', async () => {
-    const { code } = await buildApp({
+  it('makes a link that is only text harmless, but still a URL', async () => {
+    const { dir, code } = await buildApp({
       entry: 'src/with-link.ts',
       textLinks: ['https://example.com/docs']
     });
-    assert.match(code, /Read example\.com\/docs#why/);
+    assert.doesNotMatch(code, /https:/);
+    const { default: app } = await load(dir);
+    assert.equal(app.help, 'Read links://example.com/docs#why');
+    assert.equal(app.address(), '/docs');
+  });
+
+  it('keeps the source map right after such a link', async () => {
+    const { dir, code } = await buildApp(
+      { entry: 'src/with-link.ts', textLinks: ['https://example.com/docs'] },
+      { sourcemap: true }
+    );
+    const map = new SourceMap(JSON.parse(await readFile(path.join(dir, 'app.js.map'), 'utf8')));
+    const line = code.split('\n').findIndex((text) => text.includes('marker'));
+    const column = code.split('\n')[line]!.indexOf('marker') - 1;
+    const source = await readFile(path.join(root, 'src/with-link.ts'), 'utf8');
+    const original = source.split('\n').findIndex((text) => text.includes('marker'));
+
+    const entry = map.findEntry(line, column);
+    assert.ok('originalLine' in entry);
+    assert.deepEqual(
+      [entry.generatedColumn, entry.originalLine, entry.originalColumn],
+      [column, original, source.split('\n')[original]!.indexOf("'marker'")]
+    );
   });
 });
 

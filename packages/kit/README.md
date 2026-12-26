@@ -40,8 +40,8 @@ files = ["dist/ui/**/*"]
 
 - **From the phone:** `react` with its JSX and compiler runtimes, `react-dom` and `@bnana-phone/kit`. This also works for packages in CommonJS that require React. The build fails on anything else of React, such as `react-dom/client`: an app makes no root of its own.
 - **All in one file:** dynamic imports end up in `app.js`, so `lazy` saves no loading. Images and fonts that you import stay files.
-- **Not possible:** workers, which AmericasM doesn't allow; the build fails on one. Vite's `public` folder is ignored, as its files would be looked for in the phone and not in your resource.
-- **No URLs to somewhere else:** AmericasM refuses a whole file with one in it, even in a comment, so the build fails on it. If it is only text, such as a link in an error of a library, add it to the option `textLinks`: `phoneApp({ entry, textLinks: ['https://example.com/docs'] })`. AmericasM also refuses `eval` and `new Function`, which the build doesn't look for: `americasm-cli validate` does.
+- **Not possible:** workers, which AmericasM doesn't allow. The build fails on one, but it can't find one that the code makes itself, as in `new Worker(URL.createObjectURL(blob))`. Vite's `public` folder is ignored, as its files would be looked for in the phone and not in your resource.
+- **No URLs to somewhere else:** AmericasM refuses a whole file with one in it, even in a comment, so the build fails on it. If it is only text, such as a link in an error of a library, add it to the option `textLinks`: `phoneApp({ entry, textLinks: ['https://example.com/docs'] })`. In the build it then begins with `links://`, which nobody can open but `new URL` still takes. AmericasM also refuses `eval` and `new Function`, which the build doesn't look for: `americasm-cli validate` does.
 - **Only for builds:** the plugin does nothing in `vite dev`, as an app only runs in the phone. Where something imports the kit without the phone, it throws an error that says so.
 
 ## The app

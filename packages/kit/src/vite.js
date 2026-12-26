@@ -10,6 +10,11 @@ const PREFIX = `${PHONE}:`;
 /** All that belongs to React or the kit, also what the phone doesn't provide. */
 const OURS = /^(?:react|react-dom)(?:\/|$)|^@bnana-phone\/kit$/;
 
+/** With `&inline` a worker would be text in `app.js`, and only fail in the game. */
+const WORKER = /[?&](?:shared)?worker(?:[&=]|$)/;
+
+const STYLES_AS_URL = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss)\?(?:.*&)?url(?:[&=]|$)/;
+
 const ALLOWED_FILES = /^app\.(?:js|css)(?:\.map)?$|^assets\/(?!.*\.m?js(?:\.map)?$)/;
 
 /** The files AmericasM reads before it serves them. */
@@ -53,6 +58,13 @@ export function phoneApp({ entry, textLinks = [] }) {
       resolveId(id) {
         if (id === PHONE) return id;
         if (Object.hasOwn(provided, id)) return PREFIX + id;
+        if (WORKER.test(id)) this.error(`AmericasM allows no workers, so an app can't use ${id}.`);
+        if (STYLES_AS_URL.test(id)) {
+          this.error(
+            `The phone loads the styles of an app itself, so it can't have the URL of ${id}. ` +
+              'Import them without `?url`.'
+          );
+        }
         if (OURS.test(id)) this.error(`The phone does not provide ${id}, so an app can't use it.`);
       },
 
@@ -101,14 +113,22 @@ export function phoneApp({ entry, textLinks = [] }) {
           if (others.length > 0) {
             this.error(
               `An app is app.js, app.css and the files they show, but the build also gave ` +
-                `${others.join(', ')}. Workers, for example, can not be part of an app.`
+                `${others.join(', ')}. AmericasM allows no workers, for example.`
             );
           }
 
           for (const [name, file] of Object.entries(bundle)) {
+            const imports = file.type === 'chunk' ? [...file.imports, ...file.dynamicImports] : [];
+            if (imports.length > 0) {
+              this.error(
+                `The page of the phone can't resolve imports, but ${name} still has some: ` +
+                  `${imports.join(', ')}. Is there an \`external\` in the config?`
+              );
+            }
+
             if (!CHECKED_FILES.test(name)) continue;
             const code = file.type === 'chunk' ? file.code : getText(file.source);
-            const content = withoutSchemes(code, textLinks);
+            const content = withHarmlessLinks(code, textLinks);
             if (content !== code) {
               if (file.type === 'chunk') file.code = content;
               else file.source = content;
@@ -135,12 +155,15 @@ function getText(source) {
 }
 
 /**
+ * Makes `link://` of `http://`, and `links://` of `https://`. That is still a URL, for code that does
+ * more than show it, and it is as long as before, so the source map stays right.
+ *
  * @param {string} content
  * @param {string[]} links
  */
-function withoutSchemes(content, links) {
+function withHarmlessLinks(content, links) {
   return links.reduce(
-    (text, link) => text.replaceAll(link, link.replace(/^[a-z]+:\/\//i, '')),
+    (text, link) => text.replaceAll(link, link.replace(/^http(?=s?:\/\/)/i, 'link')),
     content
   );
 }

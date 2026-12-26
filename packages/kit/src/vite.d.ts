@@ -4,8 +4,9 @@ export interface PhoneAppOptions {
   /** The module that exports the app as `default`, from the Vite root, such as `src/app/main.tsx`. */
   entry: string;
   /**
-   * URLs that are only text, such as `https://example.com/docs` in an error of a library. They lose
-   * their `https://` in the build, as AmericasM refuses a file with a URL to somewhere else in it.
+   * URLs that are only text, such as `https://example.com/docs` in an error of a library. In
+   * the build they begin with `links://`, as AmericasM refuses a file with a URL to somewhere else in
+   * it. So they can't be opened, but `new URL` still takes them.
    */
   textLinks?: string[];
 }

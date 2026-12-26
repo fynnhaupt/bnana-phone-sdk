@@ -1,7 +1,7 @@
 {
   "name": "@bnana-phone/contracts",
   "description": "The types of the contract between the Bnana Phone, its data resource and its adapter, for americasm.",
-  "version": "0.0.0",
+  "version": "0.1.0-rc.0",
   "license": "MIT",
   "author": {
     "name": "Fynn Haupt",

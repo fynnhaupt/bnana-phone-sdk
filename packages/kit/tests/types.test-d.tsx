@@ -8,8 +8,23 @@ import {
   useAction,
   useContactPicker,
   usePhotoPicker,
-  type PhoneApp
+  type ActionResult,
+  type PhoneApp,
+  type PickedContact,
+  type PickedPhoto
 } from '@bnana-phone/kit';
+
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+declare function expect<T extends true>(): T;
+
+// These also fail when a type becomes too loose, such as `any`.
+expect<Equal<ActionResult<'photo.pick'>, PickedPhoto>>();
+expect<Equal<ActionResult<'contact.pick'>, { name: string; number: string }>>();
+expect<Equal<ActionResult<'contact.pick'>, PickedContact>>();
+expect<Equal<ActionResult<'money.send'>, boolean>>();
+/** What another app gives back is not known here. */
+expect<Equal<ActionResult<'my-social:profile.open'>, unknown>>();
 
 function NewPost() {
   const photo = usePhotoPicker();

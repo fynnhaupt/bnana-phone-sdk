@@ -38,6 +38,11 @@ expect<Equal<Extract<ResultOf<'settings', 'save'>, { ok: false }>['error'], neve
 expect<Equal<Contact['photoId'], string | undefined>>();
 /** Every domain has the three parts. */
 expect<Equal<Domains[keyof Domains] extends Record<Parts, unknown> ? true : false, true>>();
+expect<Equal<ReturnType<Provider<'bank'>['load']>, Domains['bank']['snapshot']>>();
+/** Without `this: void` these would be `unknown`, and Lua would get an extra argument. */
+expect<Equal<ThisParameterType<Provider<'bank'>['load']>, void>>();
+expect<Equal<ThisParameterType<Provider<'bank'>['actions']['payBill']>, void>>();
+expect<Equal<ThisParameterType<IdentityProvider['load']>, void>>();
 type Parts = 'snapshot' | 'actions' | 'events';
 
 // --- An adapter ---
@@ -101,6 +106,13 @@ export const mistakes: Partial<Provider<'bank'>['actions']>[] = [
     // @ts-expect-error -- no such field in the payload
     payBill: (_, payload) => ({ ok: false, error: payload.id })
   }
+];
+
+export const wrongSnapshots: Provider<'bank'>['load'][] = [
+  // @ts-expect-error -- the balance is a number
+  () => ({ balance: '1', bills: [], activity: [], hasMore: false }),
+  // @ts-expect-error -- the bills are missing
+  () => ({ balance: 1, activity: [], hasMore: false })
 ];
 
 // @ts-expect-error -- another version of the contract

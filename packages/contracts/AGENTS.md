@@ -12,7 +12,7 @@
 - `src/adapter.d.ts` — the exports of the data resource for the adapter
 - `src/public.d.ts` — its exports and events for any other resource
 - `tests/contract.test-d.ts` — type tests, checked by `pnpm type-check`
-- `tests/tstl/` — the examples of the README as scripts that TypeScriptToLua compiles; `tests/lua.test.ts` looks at the Lua
+- `tests/tstl/`, `tests/tstl-public/` — the examples of the README, for an adapter and for another resource, as scripts that TypeScriptToLua compiles; `tests/lua.test.ts` looks at the Lua
 
 ## Commands
 
@@ -24,4 +24,4 @@
 - Every function has `this: void`, or TypeScriptToLua passes it an extra argument.
 - Core, the data resource and the adapters all build on these types. A new optional field, action or event is fine; anything that breaks one of them raises the version of the contract, once version 1 is settled.
 - A new rule in the types gets a test that something wrong is refused, with `@ts-expect-error` and the reason.
-- Keep the examples of the README and `tests/tstl/` the same.
+- Keep the examples of the README and those in `tests/tstl/` and `tests/tstl-public/` the same.

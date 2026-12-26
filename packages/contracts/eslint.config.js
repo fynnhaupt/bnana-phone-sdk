@@ -15,7 +15,7 @@ export default defineConfig([
   },
   {
     // Exports are declared as `interface X extends AmericasmDefine…<{ … }> {}`.
-    files: ['tests/tstl/*.d.ts'],
+    files: ['tests/tstl*/*.d.ts'],
     rules: {
       '@typescript-eslint/no-empty-object-type': [
         'error',

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { access, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import { build } from 'vite';
+import { build, resolveConfig } from 'vite';
 
 import { phoneApp } from '@bnana-phone/kit/vite';
 
@@ -37,6 +37,18 @@ describe('phoneApp', () => {
   it('gives one module and one stylesheet, also with a dynamic import and an image', () => {
     assert.deepEqual(files, ['app.css', 'app.js']);
     assert.match(code, /loaded-later/);
+  });
+
+  it('ignores the public folder', async () => {
+    // Without the file the check of the output would prove nothing.
+    await access(path.join(root, 'public', 'ignored.txt'));
+    assert.ok(!files.includes('ignored.txt'));
+  });
+
+  it('builds into dist/ui unless the app says otherwise', async () => {
+    const plugins = [phoneApp({ entry: 'src/main.tsx' })];
+    const config = await resolveConfig({ root, configFile: false, plugins }, 'build');
+    assert.equal(config.build.outDir, 'dist/ui');
   });
 
   it('leaves React and the kit as imports, and nothing else', () => {

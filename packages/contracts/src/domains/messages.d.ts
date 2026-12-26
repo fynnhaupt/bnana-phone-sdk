@@ -51,9 +51,11 @@ export interface MessagesDomain {
     >;
     markRead: Action<{ chatId: string }>;
     setMuted: Action<{ chatId: string; isMuted: boolean }>;
-    createGroup: Action<{ id: string; members: string[]; name: string }, { chat: Chat }>;
+    /** `full`: the group would have too many members, or somebody would be in too many groups. */
+    createGroup: Action<{ id: string; members: string[]; name: string }, { chat: Chat }, 'full'>;
     renameGroup: Action<{ chatId: string; name: string }, Empty, 'chat-gone'>;
-    addMembers: Action<{ chatId: string; numbers: string[] }, { chat: Chat }, 'chat-gone'>;
+    /** `full` as in `createGroup`. */
+    addMembers: Action<{ chatId: string; numbers: string[] }, { chat: Chat }, 'chat-gone' | 'full'>;
     leaveGroup: Action<{ chatId: string }>;
     /** Only for this player. */
     deleteChat: Action<{ chatId: string }>;

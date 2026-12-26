@@ -8,6 +8,7 @@ import type {
   AppId,
   BuiltInAppId,
   CalendarEvent,
+  Chat,
   Contact,
   CoreError,
   CoreExports,
@@ -151,7 +152,7 @@ export const sent: Sent = data.sendMessage({
 expect<
   Equal<
     Extract<typeof sent, { ok: false }>['error'],
-    'unknown-character' | 'unknown-number' | 'invalid'
+    'unknown-character' | 'unknown-number' | 'invalid' | 'full'
   >
 >();
 data.notify(1, { app: 'mail', title: 'New mail', body: '' });
@@ -198,6 +199,9 @@ expect<Equal<ResultOf<'contacts', 'saveContact'>, Result<Empty, 'number-taken' |
 expect<Equal<ResultOf<'places', 'save'>, Result<Empty, 'full'>>>();
 expect<Equal<ResultOf<'alarms', 'save'>, Result<Empty, 'full'>>>();
 expect<Equal<ResultOf<'calendar', 'add'>, Result<{ event: CalendarEvent }, 'full'>>>();
+
+expect<Equal<ResultOf<'messages', 'createGroup'>, Result<{ chat: Chat }, 'full'>>>();
+expect<Equal<ResultOf<'messages', 'addMembers'>, Result<{ chat: Chat }, 'chat-gone' | 'full'>>>();
 
 // --- Photos, places and errors of core ---
 

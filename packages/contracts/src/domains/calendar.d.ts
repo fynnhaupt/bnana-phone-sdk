@@ -44,7 +44,10 @@ export interface CalendarDomain {
   };
   events: {
     invited: { event: CalendarEvent };
-    /** Such as an answer of a guest, or that it was cancelled. */
+    /**
+     * Such as an answer of a guest, or that it was cancelled. The phone may not know the event yet: a
+     * resource can add one without an invitation.
+     */
     eventChanged: { event: CalendarEvent };
   };
 }

@@ -5,8 +5,14 @@ import type { CalendarEvent } from './domains/calendar.js';
 import type { Mail } from './domains/mail.js';
 import type { MessageContent } from './domains/messages.js';
 
-/** `id` is the one of what was made. */
-export type Sent = Result<{ id: string }, 'unknown-character' | 'unknown-number' | 'invalid'>;
+/**
+ * `id` is the one of what was made. `full`: a limit of the data resource is reached, such as too many
+ * entries in the calendar.
+ */
+export type Sent = Result<
+  { id: string },
+  'unknown-character' | 'unknown-number' | 'invalid' | 'full'
+>;
 
 export interface PublicExports extends Pick<PhoneNews, 'notify' | 'findPlayer'> {
   /**

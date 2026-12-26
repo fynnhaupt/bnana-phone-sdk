@@ -7,6 +7,7 @@ import type {
   AdapterExports,
   AppId,
   BuiltInAppId,
+  CalendarEvent,
   Contact,
   CoreError,
   CoreExports,
@@ -189,6 +190,14 @@ core.registerApp({ ...app, resource: 'my-app', version: '1.0.0' } satisfies Regi
 core.unregisterApp('my-app');
 // @ts-expect-error -- core needs the resource and its version
 core.registerApp(app);
+
+// --- A limit of the data resource ---
+
+expect<Equal<ResultOf<'notes', 'save'>, Result<Empty, 'full'>>>();
+expect<Equal<ResultOf<'contacts', 'saveContact'>, Result<Empty, 'number-taken' | 'full'>>>();
+expect<Equal<ResultOf<'places', 'save'>, Result<Empty, 'full'>>>();
+expect<Equal<ResultOf<'alarms', 'save'>, Result<Empty, 'full'>>>();
+expect<Equal<ResultOf<'calendar', 'add'>, Result<{ event: CalendarEvent }, 'full'>>>();
 
 // --- Photos, places and errors of core ---
 

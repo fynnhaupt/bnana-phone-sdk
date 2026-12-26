@@ -27,6 +27,8 @@ export interface Place {
  * What an action takes, what it answers with, and how it can fail. An id in a payload has at most 64
  * characters. An answer has to stay below 64 KiB; for a snapshot there is no such limit, as core
  * sends it in parts.
+ *
+ * The error `full`, which several actions have, means that a limit of the data resource is reached.
  */
 export interface Action<Payload = Empty, Data = Empty, Failure extends string = never> {
   payload: Payload;

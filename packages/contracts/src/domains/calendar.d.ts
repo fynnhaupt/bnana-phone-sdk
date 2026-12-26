@@ -34,7 +34,8 @@ export interface CalendarDomain {
         reminder?: number;
         guests: string[];
       },
-      { event: CalendarEvent }
+      { event: CalendarEvent },
+      'full'
     >;
     answer: Action<{ id: string; answer: 'going' | 'not-going' }, Empty, 'event-gone'>;
     setReminder: Action<{ id: string; minutes?: number }>;

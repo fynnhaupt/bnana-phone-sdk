@@ -13,8 +13,10 @@ Types only: the package contains no runtime code. It needs no game, Node or DOM 
 ## Installation
 
 ```sh
-pnpm add -D @bnana-phone/contracts
+pnpm add -D @bnana-phone/contracts@rc
 ```
+
+This works once the first prerelease is out. Without `@rc` you get 0.0.0, which lacks much of what is described here.
 
 It needs TypeScript 5.4 or newer, and `moduleResolution` set to `bundler`, `node16` or `nodenext`.
 
@@ -30,6 +32,7 @@ Everything comes from the one entry `@bnana-phone/contracts`:
 | `AdapterExports`                                  | The exports of `bnana-phone-data` for the adapter                                                 |
 | `PublicExports`, `PublicEvents`, `ServiceExports` | The exports and events of `bnana-phone-data` for any other server script                          |
 | `CoreExports`, `DataResource`                     | The exports of core for the data resource, and what that one registers                            |
+| `CustomApp`                                       | What the resource of a custom app registers with `registerApp`                                    |
 
 Times are Unix milliseconds and amounts whole dollars. What is missing is left out, as Lua has no `null` in a table.
 
@@ -85,6 +88,25 @@ interface AmericasmServerExports extends AmericasmDefineExports<{
     import('@bnana-phone/contracts').ServiceExports;
 }> {}
 ```
+
+## A custom app
+
+The resource of an app built with [`@bnana-phone/kit`](https://www.npmjs.com/package/@bnana-phone/kit) registers it in a server script, when it starts and again when `bnana-phone-data` does:
+
+```ts
+exports['bnana-phone-data'].registerApp({
+  id: 'my-app',
+  name: 'My App',
+  icon: 'star',
+  color: 'blue',
+  kit: 1,
+  module: 'dist/ui/app.js',
+  styles: 'dist/ui/app.css',
+  handles: { 'photo.share': 'NewPost' }
+});
+```
+
+The two files also have to be listed under `[nui] files` in its `resource.toml`.
 
 ## License
 

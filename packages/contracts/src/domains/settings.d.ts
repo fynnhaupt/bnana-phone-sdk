@@ -37,6 +37,7 @@ export interface SettingsDomain {
     /** Left out for a new phone, which starts with the defaults. */
     settings?: Settings;
     blocked: Blocked[];
+    /** At most 12 stations in the wheel. */
     radio?: { wheel: string[]; lastId: string };
     /** Impounded vehicles the player has seen in Garage since. */
     seenImpoundedIds: string[];

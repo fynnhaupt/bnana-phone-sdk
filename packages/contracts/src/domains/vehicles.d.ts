@@ -28,7 +28,10 @@ export interface VehiclesDomain {
     bringFee?: number;
   };
   actions: {
-    /** Takes the fee and brings the vehicle, or does neither. */
+    /**
+     * Takes the fee and brings the vehicle, or does neither. After the fee comes the event `booked`
+     * of `bank`, also to the player who asked.
+     */
     bringHere: Action<
       { vehicleId: string },
       { vehicle: Vehicle },

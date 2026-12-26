@@ -10,7 +10,7 @@ export interface CalendarEvent {
   color: AppColor;
   startsAt: Time;
   place?: Place;
-  /** The number of who made it, left out for the city. */
+  /** The number of who made it, also if that is the player. Left out for the city. */
   host?: string;
   /** Left out for an event without invitation. */
   myAnswer?: InvitationAnswer;
@@ -22,6 +22,7 @@ export interface CalendarEvent {
 }
 
 export interface CalendarDomain {
+  /** From 31 days ago on. */
   snapshot: { events: CalendarEvent[] };
   actions: {
     add: Action<
@@ -33,7 +34,8 @@ export interface CalendarDomain {
         reminder?: number;
         guests: string[];
       },
-      { event: CalendarEvent }
+      { event: CalendarEvent },
+      'full'
     >;
     answer: Action<{ id: string; answer: 'going' | 'not-going' }, Empty, 'event-gone'>;
     setReminder: Action<{ id: string; minutes?: number }>;
@@ -42,7 +44,10 @@ export interface CalendarDomain {
   };
   events: {
     invited: { event: CalendarEvent };
-    /** Such as an answer of a guest, or that it was cancelled. */
+    /**
+     * Such as an answer of a guest, or that it was cancelled. The phone may not know the event yet: a
+     * resource can add one without an invitation.
+     */
     eventChanged: { event: CalendarEvent };
   };
 }

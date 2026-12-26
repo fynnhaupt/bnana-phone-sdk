@@ -8,6 +8,7 @@
 - `src/basics.d.ts` — what the domains share, such as `Action`, `Result` and `PhonePlayer`
 - `src/identity.d.ts` — `identity`, which differs from the other domains
 - `src/domains/` — one file per domain, with its `<Name>Domain` and the types in it
+- `src/apps.d.ts` — what a custom app says about itself, for `registerApp`
 - `src/core.d.ts` — `Domains`, `Provider` and the exports of core
 - `src/adapter.d.ts` — the exports of the data resource for the adapter
 - `src/public.d.ts` — its exports and events for any other resource

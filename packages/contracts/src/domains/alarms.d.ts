@@ -12,7 +12,7 @@ export interface Alarm {
 export interface AlarmsDomain {
   snapshot: { alarms: Alarm[]; timerEndsAt?: Time };
   actions: {
-    save: Action<{ alarm: Alarm }>;
+    save: Action<{ alarm: Alarm }, Empty, 'full'>;
     remove: Action<{ id: string }>;
     /** Without a time the timer is off. */
     setTimer: Action<{ endsAt?: Time }>;

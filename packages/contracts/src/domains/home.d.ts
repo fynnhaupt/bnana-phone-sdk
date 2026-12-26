@@ -28,7 +28,7 @@ export interface HomeDomain {
   snapshot: {
     /** Left out for a new phone. */
     home?: HomeState;
-    /** Ids of the catalogue in the order they were installed. */
+    /** Ids of the catalogue or of custom apps, in the order they were installed. */
     installed: string[];
     /** Those whose badge is gone. */
     seenApps: string[];

@@ -1,3 +1,4 @@
+import type { RegisteredApp } from './apps.js';
 import type { Action, PhonePlayer, Result } from './basics.js';
 import type { AdsDomain } from './domains/ads.js';
 import type { AlarmsDomain } from './domains/alarms.js';
@@ -88,6 +89,13 @@ export interface CoreExports extends PhoneNews {
   registerData(this: void, data: DataResource): boolean;
   /** The phones load these domains again, or everything after a change of `identity`. */
   reload(this: void, domains: (keyof Domains | 'identity')[]): void;
+  /**
+   * Adds a custom app, or replaces the one the same resource registered before. Returns `false` if
+   * core refuses it, and prints why.
+   */
+  registerApp(this: void, app: RegisteredApp): boolean;
+  /** When the resource of the app stops. */
+  unregisterApp(this: void, id: string): void;
   /** Who stands close enough to get a card or a note. */
   getNearbyPlayers(this: void, source: number): PhonePlayer[];
 }

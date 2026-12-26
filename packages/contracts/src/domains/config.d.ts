@@ -1,0 +1,100 @@
+import type { AppColor, Empty, IconName, Time } from '../basics.js';
+import type { HomeLayout } from './home.js';
+import type { Settings } from './settings.js';
+
+export type AppId =
+  | 'app-store'
+  | 'bank'
+  | 'browser'
+  | 'calculator'
+  | 'calendar'
+  | 'camera'
+  | 'clock'
+  | 'contacts'
+  | 'garage'
+  | 'mail'
+  | 'map'
+  | 'messages'
+  | 'notes'
+  | 'phone'
+  | 'photos'
+  | 'radio'
+  | 'settings'
+  | 'weather';
+
+export interface Service {
+  id: string;
+  name: string;
+  number: string;
+  icon: IconName;
+  color: AppColor;
+  isOnDuty: boolean;
+}
+
+export interface CatalogueApp {
+  id: string;
+  name: string;
+  icon: IconName;
+  color: AppColor;
+  /** At most 40 characters. */
+  tagline: string;
+  /** At most 140 characters. */
+  about: string;
+  maker: string;
+  isNew: boolean;
+  badge: number;
+}
+
+export interface SitePage {
+  id: string;
+  title: string;
+  publishedAt: Time;
+  /** Paragraphs. */
+  text: string[];
+  details?: Detail[];
+  number?: string;
+  /** Of a place in `world`. */
+  placeId?: string;
+}
+
+export interface Site {
+  /** The address. */
+  id: string;
+  name: string;
+  tagline: string;
+  intro: string;
+  icon: IconName;
+  color: AppColor;
+  number?: string;
+  placeId?: string;
+  /** For a business: how many people are on duty. */
+  onDuty?: number;
+  /** The newest first. */
+  pages: SitePage[];
+}
+
+/** A line such as pay or price. With `at` it shows that time instead of `value`. */
+export interface Detail {
+  label: string;
+  value?: string;
+  at?: Time;
+}
+
+export interface ConfigDomain {
+  snapshot: {
+    /** Apps this server doesn't have. Phone, Messages and Settings always stay. */
+    hiddenApps: AppId[];
+    /** For a new phone. Left out, it is the layout of core. */
+    defaultLayout?: HomeLayout;
+    /** For a new phone and after a reset. What is left out is as in core. */
+    defaultSettings?: Partial<Settings>;
+    catalogue: CatalogueApp[];
+    services: Service[];
+    sites: Site[];
+  };
+  actions: Empty;
+  events: {
+    dutyChanged: { serviceId: string; isOnDuty: boolean };
+    siteChanged: { site: Site };
+  };
+}

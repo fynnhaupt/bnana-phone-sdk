@@ -11,8 +11,10 @@ A custom app is a resource of its own. It has no page: it brings one JavaScript 
 ## Installation
 
 ```sh
-pnpm add -D @bnana-phone/kit @types/react typescript vite
+pnpm add -D @bnana-phone/kit@rc @types/react typescript vite
 ```
+
+This works once the first prerelease is out. Without `@rc` you get 0.0.0, whose apps the phone can't load.
 
 You don't need `react` itself, unless a package you use asks for it.
 

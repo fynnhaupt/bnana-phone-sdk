@@ -1,4 +1,4 @@
-import type { AppColor, IconName } from './basics.js';
+import type { AppColor, IconName, Time } from './basics.js';
 
 /** What the resource of an app says about it. */
 export interface CustomApp {
@@ -34,4 +34,6 @@ export interface RegisteredApp extends CustomApp {
   resource: string;
   /** Of that resource, from its manifest. */
   version: string;
+  /** When it first saw the app, which is under "New" for 14 days. Left out while it isn't known. */
+  addedAt?: Time;
 }

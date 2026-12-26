@@ -1,0 +1,88 @@
+/**
+ * What the phone provides, with the names of each module. An app with a React of its own would break,
+ * as hooks need the same one.
+ *
+ * Without `react-dom/client`: an app must not make a root of its own.
+ *
+ * @type {Record<string, string[]>}
+ */
+export const provided = {
+  react: [
+    'Activity',
+    'Children',
+    'Component',
+    'Fragment',
+    'Profiler',
+    'PureComponent',
+    'StrictMode',
+    'Suspense',
+    'ViewTransition',
+    'act',
+    'addTransitionType',
+    'cache',
+    'cacheSignal',
+    'captureOwnerStack',
+    'cloneElement',
+    'createContext',
+    'createElement',
+    'createRef',
+    'forwardRef',
+    'isValidElement',
+    'lazy',
+    'memo',
+    'startTransition',
+    'unstable_useCacheRefresh',
+    'use',
+    'useActionState',
+    'useCallback',
+    'useContext',
+    'useDebugValue',
+    'useDeferredValue',
+    'useEffect',
+    'useEffectEvent',
+    'useId',
+    'useImperativeHandle',
+    'useInsertionEffect',
+    'useLayoutEffect',
+    'useMemo',
+    'useOptimistic',
+    'useReducer',
+    'useRef',
+    'useState',
+    'useSyncExternalStore',
+    'useTransition',
+    'version'
+  ],
+  'react/jsx-runtime': ['Fragment', 'jsx', 'jsxs'],
+  'react/jsx-dev-runtime': ['Fragment', 'jsxDEV'],
+  'react/compiler-runtime': ['c'],
+  'react-dom': [
+    'browser',
+    'createPortal',
+    'flushSync',
+    'preconnect',
+    'prefetchDNS',
+    'preinit',
+    'preinitModule',
+    'preload',
+    'preloadModule',
+    'requestFormReset',
+    'unstable_batchedUpdates',
+    'useFormState',
+    'useFormStatus',
+    'version'
+  ],
+  '@bnana-phone/kit': [
+    'Button',
+    'Picture',
+    'Screen',
+    'callResource',
+    'phone',
+    'useAction',
+    'useActionInput',
+    'useContactPicker',
+    'useNavigate',
+    'useParams',
+    'usePhotoPicker'
+  ]
+};

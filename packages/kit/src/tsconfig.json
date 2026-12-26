@@ -5,5 +5,5 @@
     "checkJs": true
   },
   "include": [],
-  "files": ["index.js", "vite.js"]
+  "files": ["index.js", "provided.js", "urls.js", "vite.js"]
 }

@@ -12,7 +12,10 @@ import type { ComponentType, ReactNode } from 'react';
 export interface PhoneApp {
   /** The screen that the app starts with. */
   home: ComponentType;
-  /** The other screens, by the names that the app gives them when it registers its actions. */
+  /**
+   * The other screens, by the names that `useNavigate` opens them with, and `handles` when the app
+   * registers its actions. A name has at most 32 characters.
+   */
   screens?: Record<string, ComponentType>;
 }
 
@@ -35,8 +38,43 @@ export interface ButtonProps {
 
 export declare function Button(props: ButtonProps): ReactNode;
 
+export interface PictureProps {
+  /** As in `PickedPhoto`: a URL, or a reference `photo:<uuid>`. */
+  image: string;
+  /** What it shows, for those who can't see it. Empty if it only decorates. */
+  alt: string;
+}
+
+/** Shows a photo. An `<img>` can't show one that the phone keeps, as it only has its reference. */
+export declare function Picture(props: PictureProps): ReactNode;
+
+// --- Screens ---
+
+/**
+ * Text only, so pass an id and not what it stands for: the phone keeps the params while the app is
+ * closed, and what they stand for may have changed until it is opened again.
+ */
+export type ScreenParams = Record<string, string>;
+
+export interface Navigate {
+  /** Opens a screen of the app by its name in `screens`, on top of this one. */
+  open(name: string, params?: ScreenParams): void;
+  /** What the back button does: to the screen before, or out of the app from its first one. */
+  back(): void;
+}
+
+/** Goes from one screen of the app to another. For another app use an action. */
+export declare function useNavigate(): Navigate;
+
+/** What this screen was opened with. Empty for `home`, and for a screen opened by an action. */
+export declare function useParams(): Partial<ScreenParams>;
+
 // --- Actions ---
 
+/**
+ * `image` is a URL, or a reference `photo:<uuid>` to a photo that the phone keeps. Both are short
+ * enough to save and send. Show it with `Picture`.
+ */
 export type PickedPhoto = Pick<Photo, 'image'>;
 
 export interface PickedContact {
@@ -54,15 +92,23 @@ export interface PhoneActions {
   'photo.pick': { input: undefined; result: PickedPhoto };
   'photo.share': { input: PickedPhoto; result: undefined };
   'contact.pick': { input: undefined; result: PickedContact };
-  /** `text` is for the draft. */
-  'chat.open': { input: { number: string; text?: string }; result: undefined };
+  /** Opens the form for a contact with this filled in, or the contact that has the number. */
+  'contact.save': { input: { number?: string; name?: string }; result: undefined };
+  /** `text` is for the draft. Without a number the player chooses who gets it. */
+  'chat.open': { input: { number?: string; text?: string }; result: undefined };
   'call.start': { input: { number: string }; result: undefined };
-  /** The result is whether it went. */
-  'money.send': { input: { number: string; amount: number; note?: string }; result: boolean };
+  /**
+   * What is left out, the player fills in. Only the result `true` means something: the money went.
+   * Without it nobody knows. Before you give something for it, check the payment on the server.
+   */
+  'money.send': { input: { number?: string; amount?: number; note?: string }; result: boolean };
   'place.show': { input: Place; result: undefined };
 }
 
-/** An action of a custom app. It begins with the id of the app, as in `my-social:profile.open`. */
+/**
+ * An action of a custom app. It begins with the id of the app, as in `my-social:profile.open`. Its
+ * input and result are plain data, without functions or elements.
+ */
 export type CustomActionName = `${string}:${string}`;
 
 export type ActionName = keyof PhoneActions | CustomActionName;
@@ -75,25 +121,59 @@ export type ActionResult<Name extends ActionName> = Name extends keyof PhoneActi
   ? PhoneActions[Name]['result']
   : unknown;
 
+/** One argument, or none if `Value` can be left out. */
+type Argument<Value> = undefined extends Value ? [value?: Value] : [value: Value];
+
+/**
+ * What became of the last `open`: `idle` before the first one, `open` while the other app has it,
+ * `done`, or `cancelled` if the player went back.
+ */
+export type ActionStatus = 'idle' | 'open' | 'done' | 'cancelled';
+
 export interface ActionHandle<Name extends ActionName> {
   /** `false` if no app on this phone handles the action. Leave the button out then. */
   isAvailable: boolean;
   /** Opens the app that handles it. */
-  open: (...args: ActionInput<Name> extends undefined ? [] : [input: ActionInput<Name>]) => void;
+  open: (...input: Argument<ActionInput<Name>>) => void;
+  status: ActionStatus;
   /**
-   * What came back. `undefined` until then, and if the player goes back without a result. The kit
-   * keeps it, as the screens of an app are unmounted while another app is open.
+   * What came back from the last `open`: `undefined` until it is `done`. Only a picker keeps what was
+   * chosen before when the player goes back. The kit keeps the value, as the screens of an app are
+   * unmounted while another app is open.
    */
   value: ActionResult<Name> | undefined;
 }
 
-export declare function useAction<Name extends ActionName>(name: Name): ActionHandle<Name>;
+export interface ActionOptions {
+  /** Tells two uses of the same action on one screen apart, such as two photos to choose. */
+  key?: string;
+}
+
+export declare function useAction<Name extends ActionName>(
+  name: Name,
+  options?: ActionOptions
+): ActionHandle<Name>;
 
 /** Lets the player choose a photo. The app gets only that one. Short for `photo.pick`. */
-export declare function usePhotoPicker(): ActionHandle<'photo.pick'>;
+export declare function usePhotoPicker(options?: ActionOptions): ActionHandle<'photo.pick'>;
 
 /** Lets the player choose a contact. The app gets only that one. Short for `contact.pick`. */
-export declare function useContactPicker(): ActionHandle<'contact.pick'>;
+export declare function useContactPicker(options?: ActionOptions): ActionHandle<'contact.pick'>;
+
+export interface ActionRequest<Name extends ActionName> {
+  /** From an action of a custom app it is `unknown`: check it before you use it. */
+  input: ActionInput<Name>;
+  /** Hands over the result and returns to the app that asked. Going back instead cancels. */
+  finish: (...result: Argument<ActionResult<Name>>) => void;
+}
+
+/**
+ * For a screen that `handles` an action: what it was opened for. `undefined` if that was another
+ * action, or if it was opened within the app.
+ */
+export declare function useActionInput<Name extends ActionName>(
+  name: Name
+): ActionRequest<Name> | undefined;
 
 /** Hands something over to another app, which opens with it filled in. */
 export interface Phone {

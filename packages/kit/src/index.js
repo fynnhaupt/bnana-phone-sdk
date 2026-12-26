@@ -3,8 +3,8 @@
 function missing() {
   throw new Error(
     '@bnana-phone/kit only has types: the phone provides the kit itself when it loads an app. ' +
-      'Build the app with the plugin of @bnana-phone/kit/vite, which leaves the import as it is, ' +
-      'and open it in the phone.'
+      'Build the app with the plugin of @bnana-phone/kit/vite, which takes the kit from the phone, ' +
+      'and open it there.'
   );
 }
 
@@ -13,5 +13,8 @@ export const Screen = missing();
 export const callResource = missing();
 export const phone = missing();
 export const useAction = missing();
+export const useActionInput = missing();
 export const useContactPicker = missing();
+export const useNavigate = missing();
+export const useParams = missing();
 export const usePhotoPicker = missing();

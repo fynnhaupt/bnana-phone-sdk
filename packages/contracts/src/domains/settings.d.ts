@@ -20,6 +20,8 @@ export interface Settings {
   wallpaperPhotoId?: string;
   phoneColor: 'yellow' | 'white' | 'black';
   is24HourTime: boolean;
+  /** Whether the hints for the keys are shown next to the phone. */
+  hasKeyHints: boolean;
 }
 
 /** Has either `number` or, for a hidden caller, `callerId`. */

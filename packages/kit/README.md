@@ -154,7 +154,7 @@ const profile = useAction('my-social:profile.open');
 if (profile.isAvailable) profile.open({ userId });
 ```
 
-`status` says what became of it: `idle`, `open`, `done` or `cancelled`. The result is in `value`. For the same action twice on one screen, give each a `key`: `usePhotoPicker({ key: 'before' })`.
+`status` says what became of it: `idle`, `open`, `done` or `cancelled`. The result is in `value`. For the same action twice on one screen, give each a `key`: `usePhotoPicker({ key: 'before' })`. Both stay when the screen is shown again, so an effect that waits for `done` runs once more then: don't send anything to the server in it without checking whether that has happened already.
 
 An app never decides from `money.send` that it was paid: check that on the server.
 

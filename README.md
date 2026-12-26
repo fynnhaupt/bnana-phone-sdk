@@ -51,7 +51,7 @@ To run a task for one package, add a filter, such as `--filter @bnana-phone/kit`
 
 Releases are managed with [Changesets](https://github.com/changesets/changesets). Add one with `pnpm changeset` for every change that should land in a release. On push to `main`, the Deploy workflow opens a release PR; merging it publishes the packages to npm.
 
-The repository is in [prerelease mode](https://changesets.dev/guides/prereleases): releases are versions such as `0.1.0-rc.0`, under the npm tag `rc` and not `latest`. `pnpm changeset pre exit` ends that.
+The repository is in [prerelease mode](https://changesets.dev/guide/prereleases): releases are versions such as `0.1.0-rc.0`, under the npm tag `rc` and not `latest`. `pnpm changeset pre exit` ends that.
 
 The workflow logs in to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. On npmjs.com, each package names this repository, the workflow file `deploy.yaml` and the environment `Deploy` as its trusted publisher.
 

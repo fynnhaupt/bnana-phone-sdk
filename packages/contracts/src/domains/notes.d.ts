@@ -1,4 +1,4 @@
-import type { Action, Time } from '../basics.js';
+import type { Action, Empty, Time } from '../basics.js';
 
 export interface Note {
   id: string;
@@ -12,7 +12,7 @@ export interface Note {
 export interface NotesDomain {
   snapshot: { notes: Note[] };
   actions: {
-    save: Action<{ id: string; text: string }>;
+    save: Action<{ id: string; text: string }, Empty, 'full'>;
     /** Keeps a received note. */
     keep: Action<{ id: string }>;
     remove: Action<{ id: string }>;

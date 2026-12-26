@@ -33,7 +33,7 @@ export interface ContactsDomain {
     /** To everyone near, whom the data resource gets from `getNearbyPlayers`. */
     shareMyCard: Action<Empty, { count: number }>;
     /** Adds it, or changes the one with this id. */
-    saveContact: Action<{ contact: Contact }, Empty, 'number-taken'>;
+    saveContact: Action<{ contact: Contact }, Empty, 'number-taken' | 'full'>;
     deleteContact: Action<{ id: string }>;
     dismissCard: Action<{ id: string }>;
   };

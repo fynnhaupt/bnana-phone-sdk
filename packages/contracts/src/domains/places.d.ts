@@ -12,7 +12,7 @@ export interface PlacesDomain {
   /** At most three received ones, the newest of each person. */
   snapshot: { places: SavedPlace[] };
   actions: {
-    save: Action<{ place: SavedPlace }>;
+    save: Action<{ place: SavedPlace }, Empty, 'full'>;
     rename: Action<{ id: string; name: string }>;
     remove: Action<{ id: string }>;
   };

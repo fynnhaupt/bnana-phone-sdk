@@ -34,7 +34,7 @@ Requires [Node.js](https://nodejs.org) 26 and [pnpm](https://pnpm.io). The repos
 pnpm install
 ```
 
-Run these from the root to cover every package and the scripts of the repository:
+Run these from the root to cover every package:
 
 | Command                     | What it does                   |
 | --------------------------- | ------------------------------ |
@@ -49,21 +49,9 @@ To run a task for one package, add a filter, such as `--filter @bnana-phone/kit`
 
 ## Releases
 
-Releases are managed with [Changesets](https://github.com/changesets/changesets). Add one with `pnpm changeset` for every change that should land in a release. On push to `main`, the Deploy workflow opens a release PR; merging it publishes the packages to npm. A push without changesets publishes whatever version isn't on npm yet.
+Releases are managed with [Changesets](https://github.com/changesets/changesets). Add one with `pnpm changeset` for every change that should land in a release. On push to `main`, the Deploy workflow opens a release PR; merging it publishes the packages to npm.
 
-### Setting up npm, once
-
-Packages are published with [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. npm only lets you set that up for a package that exists, so the first publish needs a token:
-
-1. On npmjs.com, create a granular access token that may read and write packages of the scope `@bnana-phone` and bypasses two-factor authentication. Let it expire soon.
-2. Add it as the secret `NPM_PUSH_TOKEN` of the environment `Deploy`: **Settings → Environments → Deploy → Environment secrets**. It is an environment secret, not a repository secret, so only a job that runs in this environment gets it, and only `main` may use the environment.
-3. Merge to `main`. The Deploy workflow publishes both packages with the token.
-4. On npmjs.com, open the settings of each of the two packages and add a trusted publisher: GitHub Actions, the repository `fynnhaupt/bnana-phone-sdk`, the workflow file `deploy.yaml` and the environment `Deploy`.
-5. Delete the secret on GitHub and the token on npmjs.com.
-
-The workflow asks npm for each public package of the workspace, and only uses the token if one of them isn't there. When all are there it never does, even if the secret still exists. So finish step 4 before the next release. If npm gives no clear answer, nothing is published and the run fails; run it again later.
-
-A new package later needs the same steps for itself. Meanwhile the others keep using their trusted publishers, as pnpm tries those first. [`scripts/publish.ts`](scripts/publish.ts) does all this.
+The workflow logs in to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. On npmjs.com, each package names this repository, the workflow file `deploy.yaml` and the environment `Deploy` as its trusted publisher.
 
 ## License
 

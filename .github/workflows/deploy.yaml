@@ -32,6 +32,3 @@ jobs:
           publish-script: pnpm publish-package
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # A secret of the environment Deploy, only for the first publish: scripts/publish.ts doesn't
-          # use it when all packages are on npm.
-          NPM_PUSH_TOKEN: ${{ secrets.NPM_PUSH_TOKEN }}

@@ -21,11 +21,7 @@
     "test": {
       "dependsOn": ["^test"]
     },
-    "//#type-check": {},
-    "//#lint": {},
-    "//#lint:fix": {},
     "//#format": {},
-    "//#format:fix": {},
-    "//#test": {}
+    "//#format:fix": {}
   }
 }

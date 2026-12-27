@@ -1,7 +1,7 @@
 {
   "name": "@bnana-phone/kit",
   "description": "The types and the Vite plugin for custom apps of the Bnana Phone for americasm.",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "license": "MIT",
   "author": {
     "name": "Fynn Haupt",

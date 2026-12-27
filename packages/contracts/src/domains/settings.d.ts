@@ -10,7 +10,12 @@ export interface Settings {
   notifications: Record<
     'messages' | 'phone' | 'bank' | 'mail' | 'garage' | 'calendar' | 'weather' | 'nearby',
     boolean
-  >;
+  > & {
+    /** New ads on Swap Shed. Left out counts as on. */
+    ads?: boolean;
+    /** New apps in the App Store. Left out counts as on. */
+    apps?: boolean;
+  };
   /** Both volumes in percent, 10 to 100. */
   ringVolume: number;
   callVolume: number;
@@ -22,6 +27,10 @@ export interface Settings {
   is24HourTime: boolean;
   /** Whether the hints for the keys are shown next to the phone. */
   hasKeyHints: boolean;
+  /**
+   * The sounds of using the phone: keys, switches, unlocking and the shutter. Left out counts as on.
+   */
+  hasTouchSounds?: boolean;
 }
 
 /** Has either `number` or, for a hidden caller, `callerId`. */

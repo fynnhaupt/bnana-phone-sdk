@@ -3,7 +3,7 @@ import type { PhonePlayer, Result } from './basics.js';
 import type { PhoneNews } from './core.js';
 import type { CalendarEvent } from './domains/calendar.js';
 import type { Mail } from './domains/mail.js';
-import type { MessageContent } from './domains/messages.js';
+import type { SendableContent } from './domains/messages.js';
 
 /**
  * `id` is the one of what was made. `full`: a limit of the data resource is reached, such as too many
@@ -33,7 +33,7 @@ export interface PublicExports extends Pick<PhoneNews, 'notify' | 'findPlayer'> 
     mail: Omit<Mail, 'id' | 'receivedAt' | 'isRead' | 'isDone'>
   ): Sent;
   /** `from` is the number of a service or business, or any other that no character has. */
-  sendMessage(this: void, message: { from: string; to: string; content: MessageContent }): Sent;
+  sendMessage(this: void, message: { from: string; to: string; content: SendableContent }): Sent;
   /** Without `myAnswer` it is just an entry, with `invited` the player is asked. */
   addEvent(this: void, characterId: string, event: Omit<CalendarEvent, 'id' | 'isCancelled'>): Sent;
   cancelEvent(this: void, characterId: string, id: string): void;
@@ -43,12 +43,29 @@ export interface PublicEvents {
   /** Somebody wrote to a number of `services` in `config`, such as 911. */
   'bnana-phone-data:serviceMessage': (
     this: void,
-    message: { serviceId: string; from: PhonePlayer; content: MessageContent }
+    message: { serviceId: string; from: PhonePlayer; content: SendableContent }
   ) => void;
   /** The same for a call. The script says who takes it with `routeCall`. */
   'bnana-phone-data:serviceCall': (
     this: void,
     call: { id: string; serviceId: string; from: PhonePlayer }
+  ) => void;
+  /**
+   * The player with whom `routeCall` let a call ring doesn't take it. `declined`: also if the phone
+   * did that by itself, as in airplane mode. `no-answer`: it rang for too long, or the player left.
+   *
+   * The call goes on for the caller for at least a few seconds, so the script can route it to
+   * somebody else. This isn't told when the caller hangs up, or when the script has routed the call
+   * to another player itself.
+   */
+  'bnana-phone-data:serviceCallDeclined': (
+    this: void,
+    call: {
+      id: string;
+      serviceId: string;
+      target: PhonePlayer;
+      reason: 'declined' | 'no-answer';
+    }
   ) => void;
 }
 

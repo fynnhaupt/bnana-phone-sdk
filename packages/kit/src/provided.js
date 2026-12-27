@@ -83,6 +83,7 @@ export const provided = {
     'useContactPicker',
     'useNavigate',
     'useParams',
-    'usePhotoPicker'
+    'usePhotoPicker',
+    'useResourceNews'
   ]
 };

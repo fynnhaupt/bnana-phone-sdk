@@ -1,5 +1,16 @@
 # @bnana-phone/kit
 
+## 0.1.0-rc.1
+
+### Minor Changes
+
+- [#7](https://github.com/fynnhaupt/bnana-phone-sdk/pull/7) [`e7bf89c`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/e7bf89c69a4593e9b61ff3d29fa20d7900c729a5) Thanks [@fynnhaupt](https://github.com/fynnhaupt)! - Add `useResourceNews`: an app gets news that the client script of its own resource sends with `sendToApp`.
+
+### Patch Changes
+
+- Updated dependencies [[`e7bf89c`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/e7bf89c69a4593e9b61ff3d29fa20d7900c729a5)]:
+  - @bnana-phone/contracts@0.1.0-rc.1
+
 ## 0.1.0-rc.0
 
 ### Minor Changes

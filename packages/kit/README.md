@@ -2,7 +2,7 @@
 
 For custom apps of the Bnana Phone, a phone for [AmericasM](https://github.com/Vonsek/AmericasM): the types of what an app can use, and a [Vite](https://vite.dev) plugin that builds it.
 
-> **Status: draft.** The phone can't load custom apps yet, and the kit behind these types isn't built. You can write and build an app, but not run it. Names and types may still change.
+> **Status: release candidate.** The phone loads custom apps since `0.1.0-rc.0` of `bnana-phone-core` and `bnana-phone-data`. Names and types may still change.
 
 ## How it works
 
@@ -14,7 +14,7 @@ A custom app is a resource of its own. It has no page: it brings one JavaScript 
 pnpm add -D @bnana-phone/kit@rc @types/react typescript vite
 ```
 
-This works once the first prerelease is out. Without `@rc` you get 0.0.0, whose apps the phone can't load.
+Without `@rc` you get 0.0.0, whose apps the phone can't load.
 
 You don't need `react` itself, unless a package you use asks for it.
 

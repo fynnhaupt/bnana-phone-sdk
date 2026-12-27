@@ -49,5 +49,5 @@ npm login is trusted publishing, without a token: each package on npmjs.com name
 ## Conventions
 
 - Run `format`, `lint`, `type-check` and `test` before you call a change done.
-- The packages are a draft of something that isn't built yet. Say so where a reader could think it works, and don't add what the design doesn't have.
+- The packages are release candidates of what `bnana-phone-core` and `bnana-phone-data` do. Where one of them can't do something yet, say so, and don't add what the design doesn't have.
 - Plain, short, friendly English in docs and comments.

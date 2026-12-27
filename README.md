@@ -13,7 +13,7 @@
 
 The npm packages for building on the Bnana Phone, a phone for [AmericasM](https://github.com/Vonsek/AmericasM).
 
-> **Status: draft.** The packages describe what the phone is going to offer. The phone doesn't use the contract yet and can't load custom apps yet, so nothing you build with them runs in the game today, and names and types may still change.
+> **Status: release candidate.** The phone uses the contract and loads custom apps since `0.1.0-rc.0` of `bnana-phone-core` and `bnana-phone-data`. Names and types may still change.
 
 ## Packages
 

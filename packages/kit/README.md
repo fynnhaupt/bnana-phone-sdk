@@ -84,10 +84,9 @@ export default { home: NewPost } satisfies PhoneApp;
 | `useAction`                          | Any [action](#actions), also of a custom app                                                     |
 | `useActionInput`                     | For a screen that does an action for another app: what it was asked for                          |
 | `callResource`                       | Calls a NUI callback of the app's own resource                                                   |
+| `useResourceNews`                    | Gets [news](#news-from-the-resource) from the client script of the app's own resource            |
 
 Show a photo with `Picture`. The `image` of one that the phone keeps itself is not a URL but a reference such as `photo:<uuid>`, which an `<img>` can't show. Either is short enough to save and send.
-
-Not in this version: the app's resource can't send it news. The app asks with `callResource`, for example when it opens.
 
 ## Screens
 
@@ -121,6 +120,39 @@ export default { home: Feed, screens: { Post } } satisfies PhoneApp;
 ```
 
 The phone unmounts a screen while another one or another app is open, so state in it is lost.
+
+## News from the resource
+
+The client script of the app's resource can tell the app something without being asked, with an export of the phone. In Lua or TypeScript:
+
+```ts
+exports['bnana-phone-core'].sendToApp('posted', { postId: '1' });
+```
+
+A screen gets it with `useResourceNews`:
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Screen, callResource, useResourceNews } from '@bnana-phone/kit';
+
+function Feed() {
+  const [count, setCount] = useState(0);
+
+  const load = async () => {
+    const answer = await callResource('countPosts');
+    if (typeof answer === 'number') setCount(answer);
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+  useResourceNews('posted', () => void load());
+
+  return <Screen title="Posts">{count} posts</Screen>;
+}
+```
+
+The phone keeps no news: what comes while the app isn't loaded, or while the screen isn't there, is lost. So load what matters again when the screen opens, as above. Check the data that comes with the news before you use it.
 
 ## Styles
 

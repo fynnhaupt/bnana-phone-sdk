@@ -34,3 +34,10 @@ it('works for a resource that is not the adapter', () => {
   assert.match(lua, /exports\["bnana-phone-data"\]\.routeCall\(callId, target\)/);
   assert.doesNotMatch(lua, /@bnana-phone\/contracts/);
 });
+
+it('works for the client script of a custom app', () => {
+  const lua = compile('tstl-client');
+
+  assert.match(lua, /exports\["bnana-phone-core"\]\.sendToApp\("posted", /);
+  assert.doesNotMatch(lua, /@bnana-phone\/contracts/);
+});

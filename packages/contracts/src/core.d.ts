@@ -99,3 +99,13 @@ export interface CoreExports extends PhoneNews {
   /** Who stands close enough to get a card or a note. */
   getNearbyPlayers(this: void, source: number): PhonePlayer[];
 }
+
+/** The exports of core on the client, for the client script of a custom app's resource. */
+export interface CoreClientExports {
+  /**
+   * Sends news to the app of the resource that calls this, which gets it with `useResourceNews` of
+   * `@bnana-phone/kit`. Nothing is kept for later: it only arrives while the app is loaded. Returns
+   * `false` if the page of the phone can't get it, such as when the resource has no app.
+   */
+  sendToApp(this: void, name: string, data?: object): boolean;
+}

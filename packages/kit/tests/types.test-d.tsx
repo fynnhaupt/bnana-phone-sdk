@@ -12,6 +12,7 @@ import {
   useNavigate,
   useParams,
   usePhotoPicker,
+  useResourceNews,
   type ActionInput,
   type ActionResult,
   type ActionStatus,
@@ -64,6 +65,11 @@ function Friend() {
   expect<Equal<typeof payment.status, ActionStatus>>();
   const went: boolean | undefined = payment.value;
 
+  useResourceNews('friendCameOnline', (data) => {
+    expect<Equal<typeof data, unknown>>();
+    if (typeof data === 'string') navigate.open('NewPost', { userId: data });
+  });
+
   const save = useAction('contact.save');
   const before = usePhotoPicker({ key: 'before' });
   const after = usePhotoPicker({ key: 'after' });
@@ -113,6 +119,10 @@ export function useMistakes() {
   phone.setWaypoint({ position: { x: 0, y: 0, z: 0 } });
   // @ts-expect-error -- the answer of the resource has to be checked first
   void callResource('post').then((answer) => answer.id);
+  // @ts-expect-error -- news of the resource has to be checked first
+  useResourceNews('posted', (data) => void data.id);
+  // @ts-expect-error -- it needs a function that gets the news
+  useResourceNews('posted');
 }
 
 // @ts-expect-error -- a screen needs a title

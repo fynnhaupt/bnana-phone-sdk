@@ -19,3 +19,4 @@ export const useContactPicker = missing();
 export const useNavigate = missing();
 export const useParams = missing();
 export const usePhotoPicker = missing();
+export const useResourceNews = missing();

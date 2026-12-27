@@ -32,6 +32,7 @@ Everything comes from the one entry `@bnana-phone/contracts`:
 | `AdapterExports`                                  | The exports of `bnana-phone-data` for the adapter                                                 |
 | `PublicExports`, `PublicEvents`, `ServiceExports` | The exports and events of `bnana-phone-data` for any other server script                          |
 | `CoreExports`, `DataResource`                     | The exports of core for the data resource, and what that one registers                            |
+| `CoreClientExports`                               | The exports of core on the client, for the client script of a custom app                          |
 | `CustomApp`                                       | What the resource of a custom app registers with `registerApp`                                    |
 
 Times are Unix milliseconds and amounts whole dollars. What is missing is left out, as Lua has no `null` in a table.
@@ -89,6 +90,10 @@ interface AmericasmServerExports extends AmericasmDefineExports<{
 }> {}
 ```
 
+Calls to a service of the server, such as 911, come as the event `bnana-phone-data:serviceCall`, and the script says with `routeCall` whose phone rings. If that player doesn't take the call, `bnana-phone-data:serviceCallDeclined` tells the script, which can then route it to somebody else.
+
+`sendMessage` takes a `SendableContent`: everything that can be in a message except a payment. Only the data resource writes one, after the bank has booked the money.
+
 ## A custom app
 
 The resource of an app built with [`@bnana-phone/kit`](https://www.npmjs.com/package/@bnana-phone/kit) registers it in a server script, when it starts and again when `bnana-phone-data` does:
@@ -107,6 +112,24 @@ exports['bnana-phone-data'].registerApp({
 ```
 
 The two files also have to be listed under `[nui] files` in its `resource.toml`.
+
+A client script of that resource can send the app news while it is loaded. Declare the export in a `.d.ts` file:
+
+```ts
+interface AmericasmClientExports extends AmericasmDefineExports<{
+  'bnana-phone-core': import('@bnana-phone/contracts').CoreClientExports;
+}> {}
+```
+
+Then call it. The app gets the news with `useResourceNews` of the kit:
+
+```ts
+export function tellNewPost(this: void, postId: string): void {
+  exports['bnana-phone-core'].sendToApp('posted', { postId });
+}
+```
+
+Nothing is kept for later. `sendToApp` returns `false` if the page of the phone can't get the news, such as when the resource has no app.
 
 ## License
 

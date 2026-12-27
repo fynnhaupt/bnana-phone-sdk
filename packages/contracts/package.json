@@ -33,7 +33,7 @@
     "access": "public"
   },
   "scripts": {
-    "type-check": "tsc && tsc -p tests/tstl && tsc -p tests/tstl-public",
+    "type-check": "tsc && tsc -p tests/tstl && tsc -p tests/tstl-public && tsc -p tests/tstl-client",
     "test": "node --test \"tests/*.test.ts\"",
     "lint": "eslint --cache --max-warnings 0 --no-warn-ignored .",
     "lint:fix": "eslint --cache --max-warnings 0 --no-warn-ignored --fix .",

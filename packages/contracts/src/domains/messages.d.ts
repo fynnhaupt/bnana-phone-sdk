@@ -7,7 +7,15 @@ export type MessageContent =
   | { type: 'contact'; name: string; number: string }
   /** As `image` of a `Photo`. */
   | { type: 'photo'; image: string }
-  | { type: 'note'; text: string };
+  | { type: 'note'; text: string }
+  /**
+   * Money that went from the sender to the other one. Only the data resource writes one, after the
+   * bank has booked it. Note: at most 100 characters.
+   */
+  | { type: 'payment'; amount: number; note?: string };
+
+/** What a player or a script can send. A payment only comes from `sendMoney` of `bank`. */
+export type SendableContent = Exclude<MessageContent, { type: 'payment' }>;
 
 export interface Message {
   id: string;
@@ -33,7 +41,7 @@ export interface Chat {
 export interface MessagesDomain {
   /**
    * The data resource leaves out messages of blocked numbers: in `lastMessage`, `unread`,
-   * `loadMessages` and the events.
+   * `loadMessages`, `search` and the events.
    */
   snapshot: { chats: Chat[] };
   actions: {
@@ -43,9 +51,18 @@ export interface MessagesDomain {
       { messages: Message[]; hasMore: boolean },
       'chat-gone'
     >;
+    /**
+     * Looks in all chats of the player for messages with this text: in texts and notes, and in the
+     * name of a contact or place. 2 to 60 characters, upper or lower case. The newest first, at most
+     * 20. `before` is the id of the last message found, for the next ones.
+     */
+    search: Action<
+      { text: string; before?: string },
+      { results: { chat: Chat; message: Message }[]; hasMore: boolean }
+    >;
     startChat: Action<{ number: string }, { chat: Chat }>;
     send: Action<
-      { chatId: string; id: string; content: MessageContent },
+      { chatId: string; id: string; content: SendableContent },
       { message: Message },
       'chat-gone' | 'unknown-number'
     >;

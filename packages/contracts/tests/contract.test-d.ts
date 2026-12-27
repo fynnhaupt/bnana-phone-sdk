@@ -10,22 +10,29 @@ import type {
   CalendarEvent,
   Chat,
   Contact,
+  CoreClientExports,
   CoreError,
   CoreExports,
   CustomApp,
   DataResource,
+  DeviceState,
   Domains,
   Empty,
   EndReason,
   IdentityProvider,
+  Message,
+  MessageContent,
   Photo,
   Provider,
   PublicEvents,
   RegisteredApp,
   Result,
   SavedPlace,
+  SendableContent,
   Sent,
-  ServiceExports
+  ServiceExports,
+  Settings,
+  Vehicle
 } from '@bnana-phone/contracts';
 
 type Equal<A, B> =
@@ -70,7 +77,9 @@ const bank: Provider<'bank'> = {
   actions: {
     loadActivity: () => ({ ok: true, data: { activity: [], hasMore: false } }),
     sendMoney: (player, payload, requestId) => {
-      expect<Equal<typeof payload, { number: string; amount: number; note?: string }>>();
+      expect<
+        Equal<typeof payload, { number: string; amount: number; note?: string; isInChat?: boolean }>
+      >();
       if (payload.amount > 100) return { ok: false, error: 'not-enough-money' };
       return { ok: true, data: { balance: 0, activity: { ...activity, requestId } } };
     },
@@ -209,3 +218,102 @@ expect<Equal<ResultOf<'photos', 'add'>, Result<{ photo: Photo }, 'full'>>>();
 expect<Equal<ResultOf<'photos', 'loadImage'>, Result<{ data: string }, 'photo-gone'>>>();
 expect<Equal<SavedPlace['placeId'], string | undefined>>();
 expect<Equal<CoreError, 'no-provider' | 'invalid' | 'failed' | 'timeout' | 'too-many-requests'>>();
+
+// --- Money in a chat ---
+
+expect<
+  Equal<
+    Extract<ResultOf<'bank', 'sendMoney'>, { ok: true }>['data']['chat'],
+    { chat: Chat; message: Message } | undefined
+  >
+>();
+expect<Equal<SendableContent['type'], Exclude<MessageContent['type'], 'payment'>>>();
+export const payment: MessageContent = { type: 'payment', amount: 20, note: 'Pizza' };
+// @ts-expect-error -- a payment needs its amount
+export const unpaid: MessageContent = { type: 'payment' };
+// @ts-expect-error -- only the data resource writes a payment
+data.sendMessage({ from: '911', to: '555-0142', content: { type: 'payment', amount: 20 } });
+export const forged: Domains['messages']['actions']['send']['payload'] = {
+  chatId: '1',
+  id: '2',
+  // @ts-expect-error -- nor can a player send one
+  content: { type: 'payment', amount: 20 }
+};
+
+// --- Search ---
+
+expect<
+  Equal<
+    ResultOf<'messages', 'search'>,
+    Result<{ results: { chat: Chat; message: Message }[]; hasMore: boolean }, never>
+  >
+>();
+expect<Equal<Domains['ads']['actions']['search']['payload'], { text: string; before?: string }>>();
+// @ts-expect-error -- it needs the text to look for
+export const searchForNothing: Domains['ads']['actions']['search']['payload'] = { before: '1' };
+
+// --- Paying for an impounded vehicle ---
+
+expect<
+  Equal<
+    ResultOf<'vehicles', 'payImpound'>,
+    Result<{ vehicle: Vehicle }, 'not-enough-money' | 'not-impounded' | 'not-ready'>
+  >
+>();
+export const payImpound: Partial<Provider<'vehicles'>['actions']> = {
+  // @ts-expect-error -- not an error of this action
+  payImpound: () => ({ ok: false, error: 'no-room' })
+};
+
+// --- A service call that isn't taken ---
+
+export const onDeclined: PublicEvents['bnana-phone-data:serviceCallDeclined'] = (call) => {
+  expect<Equal<typeof call.reason, 'declined' | 'no-answer'>>();
+  services.routeCall(call.id, call.target.source + 1);
+  // @ts-expect-error -- it says who didn't take it, not who calls
+  void call.from;
+};
+
+// --- Settings that may be left out ---
+
+type Notifications = Settings['notifications'];
+expect<Equal<Settings['hasTouchSounds'], boolean | undefined>>();
+expect<Equal<Notifications['ads'], boolean | undefined>>();
+expect<Equal<Notifications['apps'], boolean | undefined>>();
+const notifications: Notifications = {
+  messages: true,
+  phone: true,
+  bank: true,
+  mail: true,
+  garage: true,
+  calendar: true,
+  weather: true,
+  nearby: true
+};
+export const withAds: Notifications = { ...notifications, ads: false, apps: true };
+// @ts-expect-error -- no such notifications
+export const withGames: Notifications = { ...notifications, games: true };
+// @ts-expect-error -- the ones from before are still required
+export const onlyAds: Notifications = { ads: true };
+
+// --- Restart and status bar ---
+
+data.push('world', 'all', 'restartChanged', { restartsAt: 0 });
+data.push('world', 'all', 'restartChanged', {});
+data.push('world', 1, 'deviceChanged', {
+  device: { battery: 80, isCharging: true, signal: 3, network: '5G' }
+});
+// @ts-expect-error -- the device is missing
+data.push('world', 1, 'deviceChanged', { battery: 80 });
+// @ts-expect-error -- there are at most 4 bars
+export const strongSignal: DeviceState = { signal: 5 };
+
+// --- News for a custom app ---
+
+declare const coreClient: CoreClientExports;
+expect<Equal<ReturnType<typeof coreClient.sendToApp>, boolean>>();
+expect<Equal<ThisParameterType<typeof coreClient.sendToApp>, void>>();
+coreClient.sendToApp('posted');
+coreClient.sendToApp('posted', { id: '1' });
+// @ts-expect-error -- the data is a table
+coreClient.sendToApp('posted', 'hello');

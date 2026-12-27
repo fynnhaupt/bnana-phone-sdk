@@ -198,3 +198,13 @@ export declare const phone: Phone;
  * that one answers. Check the answer before you use it: nothing else does.
  */
 export declare function callResource(name: string, payload?: object): Promise<unknown>;
+
+/**
+ * Calls `handler` with news that the client script of the app's own resource sends with
+ * `exports['bnana-phone-core'].sendToApp(name, data)`, as long as this component is on the page.
+ *
+ * Nothing is kept: news that comes while the app isn't loaded or its screen isn't there is lost. So
+ * load what matters again with `callResource` when the screen opens. Check the data before you use
+ * it: nothing else does. It is `undefined` if none was sent.
+ */
+export declare function useResourceNews(name: string, handler: (data: unknown) => void): void;

@@ -1,4 +1,5 @@
 import type { Action, Empty, Time } from '../basics.js';
+import type { Chat, Message } from './messages.js';
 
 export interface Bill {
   id: string;
@@ -39,8 +40,26 @@ export interface BankDomain {
     loadActivity: Action<{ before: string }, { activity: BankActivity[]; hasMore: boolean }>;
     /** Note: at most 100 characters. */
     sendMoney: Action<
-      { number: string; amount: number; note?: string },
-      { balance: number; activity: BankActivity },
+      {
+        number: string;
+        amount: number;
+        note?: string;
+        /**
+         * Also puts it into the chat with that person. The data resource does that once the money
+         * went; the adapter never sees this field.
+         */
+        isInChat?: boolean;
+      },
+      {
+        balance: number;
+        activity: BankActivity;
+        /**
+         * With `isInChat`, also from the data resource. Left out if the money went but the message
+         * could not be saved. The id of the message is the `requestId`, so a second try makes no
+         * second one.
+         */
+        chat?: { chat: Chat; message: Message };
+      },
       'not-enough-money' | 'unknown-number'
     >;
     payBill: Action<

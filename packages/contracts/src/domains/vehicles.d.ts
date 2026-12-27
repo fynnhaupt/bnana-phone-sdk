@@ -26,6 +26,8 @@ export interface VehiclesDomain {
     drivingId?: string;
     /** What `bringHere` costs. Left out, the server doesn't offer it. */
     bringFee?: number;
+    /** Whether `payImpound` works. Left out, the fee is only shown. */
+    canPayImpound?: boolean;
   };
   actions: {
     /**
@@ -36,6 +38,15 @@ export interface VehiclesDomain {
       { vehicleId: string },
       { vehicle: Vehicle },
       'not-enough-money' | 'not-in-garage' | 'no-room'
+    >;
+    /**
+     * Takes the fee and releases the vehicle, or does neither. The vehicle in the answer says where it
+     * is then. `not-ready`: it is before `readyAt`. The event `booked` follows as with `bringHere`.
+     */
+    payImpound: Action<
+      { vehicleId: string },
+      { vehicle: Vehicle },
+      'not-enough-money' | 'not-impounded' | 'not-ready'
     >;
   };
   events: {

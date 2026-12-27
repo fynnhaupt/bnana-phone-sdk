@@ -1,5 +1,13 @@
 # @bnana-phone/kit
 
+## 0.1.0-rc.2
+
+### Patch Changes
+
+- [#9](https://github.com/fynnhaupt/bnana-phone-sdk/pull/9) [`dd2c25f`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/dd2c25ff9ea0fdd55a6b8a12d853ded1f19c6ff9) Thanks [@fynnhaupt](https://github.com/fynnhaupt)! - The READMEs no longer say that the phone can't use the contract and load custom apps yet: it does since `0.1.0-rc.0` of `bnana-phone-core` and `bnana-phone-data`.
+- Updated dependencies [[`dd2c25f`](https://github.com/fynnhaupt/bnana-phone-sdk/commit/dd2c25ff9ea0fdd55a6b8a12d853ded1f19c6ff9)]:
+  - @bnana-phone/contracts@0.1.0-rc.2
+
 ## 0.1.0-rc.1
 
 ### Minor Changes

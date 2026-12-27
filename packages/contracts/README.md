@@ -8,7 +8,7 @@ The types of the contract between the three parts of the Bnana Phone, a phone fo
 
 Types only: the package contains no runtime code. It needs no game, Node or DOM types, so it works in scripts that [TypeScriptToLua](https://typescripttolua.github.io) compiles to Lua and in pages.
 
-> **Status: draft.** This is version 1 of the contract, and it isn't settled: it may still change without a new version number until the first domain, `bank`, works in the game. The exports described here don't exist yet.
+> **Status: release candidate.** This is version 1 of the contract, and it isn't settled: it may still change without a new version number as long as there are only release candidates. `bnana-phone-core` and `bnana-phone-data` have the exports described here since their `0.1.0-rc.0`.
 
 ## Installation
 
@@ -16,7 +16,7 @@ Types only: the package contains no runtime code. It needs no game, Node or DOM 
 pnpm add -D @bnana-phone/contracts@rc
 ```
 
-This works once the first prerelease is out. Without `@rc` you get 0.0.0, which lacks much of what is described here.
+Without `@rc` you get 0.0.0, which lacks much of what is described here.
 
 It needs TypeScript 5.4 or newer, and `moduleResolution` set to `bundler`, `node16` or `nodenext`.
 

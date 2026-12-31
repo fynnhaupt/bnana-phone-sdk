@@ -15,10 +15,15 @@ import type {
   CoreExports,
   CustomApp,
   DataResource,
+  DeviceDefinition,
+  DeviceId,
+  DeviceSettings,
   DeviceState,
   Domains,
   Empty,
   EndReason,
+  HomeState,
+  Identity,
   IdentityProvider,
   Message,
   MessageContent,
@@ -308,6 +313,45 @@ data.push('world', 1, 'deviceChanged', { battery: 80 });
 // @ts-expect-error -- there are at most 4 bars
 export const strongSignal: DeviceState = { signal: 5 };
 
+// --- What a character owns, and what each device has of its own ---
+
+expect<Equal<DeviceId, 'phone' | 'tablet'>>();
+expect<Equal<Identity['devices'], DeviceId[] | undefined>>();
+/** The number belongs to the character, so it is there without a phone, too. */
+export const withoutDevices: Identity = {
+  characterId: 'a',
+  number: '555-0142',
+  name: 'Lena',
+  devices: []
+};
+// @ts-expect-error -- no such device
+export const withWatch: Identity = { ...withoutDevices, devices: ['watch'] };
+// @ts-expect-error -- the number is still required
+export const withoutNumber: Identity = { characterId: 'a', name: 'Lena', devices: ['tablet'] };
+
+expect<Equal<Domains['home']['snapshot']['homes'], Partial<Record<DeviceId, HomeState>>>>();
+expect<
+  Equal<Domains['home']['actions']['save']['payload'], { device: DeviceId; home: HomeState }>
+>();
+export const newDevice: Domains['home']['snapshot'] = { homes: {}, installed: [], seenApps: [] };
+
+expect<
+  Equal<Domains['settings']['snapshot']['devices'], Partial<Record<DeviceId, DeviceSettings>>>
+>();
+expect<Equal<ResultOf<'settings', 'saveDevice'>, Result<Empty, never>>>();
+/** These are no longer common to all devices. */
+expect<Equal<Extract<keyof Settings, keyof DeviceSettings | 'phoneColor'>, never>>();
+export const saveDevice: Domains['settings']['actions']['saveDevice']['payload'][] = [
+  // Without `wallpaperPhotoId` it is the banana.
+  { device: 'phone', settings: { color: 'yellow', hasKeyHints: true } },
+  // @ts-expect-error -- it has to say which device
+  { settings: { color: 'yellow', hasKeyHints: true } },
+  // @ts-expect-error -- all of them, not only what changed
+  { device: 'phone', settings: { color: 'yellow' } },
+  // @ts-expect-error -- no such colour
+  { device: 'phone', settings: { color: 'red', hasKeyHints: true } }
+];
+
 // --- News for a custom app ---
 
 declare const coreClient: CoreClientExports;
@@ -317,3 +361,21 @@ coreClient.sendToApp('posted');
 coreClient.sendToApp('posted', { id: '1' });
 // @ts-expect-error -- the data is a table
 coreClient.sendToApp('posted', 'hello');
+
+// --- A device ---
+
+declare const definition: DeviceDefinition;
+expect<Equal<ReturnType<typeof coreClient.registerDevice>, boolean>>();
+expect<Equal<ThisParameterType<typeof coreClient.registerDevice>, void>>();
+coreClient.registerDevice(definition);
+// @ts-expect-error -- another version of the contract
+coreClient.registerDevice({ ...definition, contract: 2 });
+// @ts-expect-error -- no such device
+coreClient.registerDevice({ ...definition, id: 'watch' });
+// @ts-expect-error -- every colour needs a model
+coreClient.registerDevice({ ...definition, models: { own: 'a', others: { black: 'b' } } });
+// @ts-expect-error -- the hash is text, as it has more digits than a number of JavaScript keeps
+coreClient.registerDevice({ ...definition, screen: { ...definition.screen, texture: 0x76bb } });
+const corner = { x: 0, y: 0, z: 0 };
+// @ts-expect-error -- a surface has four corners
+coreClient.registerDevice({ ...definition, keyHints: { corners: [corner, corner, corner] } });

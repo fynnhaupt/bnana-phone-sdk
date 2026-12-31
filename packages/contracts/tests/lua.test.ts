@@ -35,6 +35,13 @@ it('works for a resource that is not the adapter', () => {
   assert.doesNotMatch(lua, /@bnana\/contracts/);
 });
 
+it('works for the client script of a device', () => {
+  const lua = compile('tstl-device');
+
+  assert.match(lua, /exports\["bnana-core"\]\.registerDevice\(phone\)/);
+  assert.doesNotMatch(lua, /@bnana\/contracts/);
+});
+
 it('works for the client script of a custom app', () => {
   const lua = compile('tstl-client');
 

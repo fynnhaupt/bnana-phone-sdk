@@ -93,9 +93,9 @@ export interface ConfigDomain {
     hiddenApps: AppId[];
     /** Which app opens for an action: its name, such as `photo.pick`, and the id of the app. */
     defaultApps?: Record<string, string>;
-    /** For a new phone. Left out, it is the layout of core. */
+    /** For a new device. Left out, it is the layout of core. */
     defaultLayout?: HomeLayout;
-    /** For a new phone and after a reset. What is left out is as in core. */
+    /** For a new character and after a reset. What is left out is as in core. */
     defaultSettings?: Partial<Settings>;
     catalogue: CatalogueApp[];
     services: Service[];

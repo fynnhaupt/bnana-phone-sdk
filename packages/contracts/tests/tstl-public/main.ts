@@ -1,20 +1,20 @@
-import type { Provider } from '@bnana-phone/contracts';
+import type { Provider } from '@bnana/contracts';
 
 export function takeCall(this: void, callId: string, target: number): boolean {
-  return exports['bnana-phone-data'].routeCall(callId, target);
+  return exports['bnana-data'].routeCall(callId, target);
 }
 
 export function tellNumber(this: void, characterId: string): void {
-  const number: string = exports['bnana-phone-data'].getNumber(characterId);
+  const number: string = exports['bnana-data'].getNumber(characterId);
   print(number);
 }
 
 export function provide(this: void, bank: Provider<'bank'>): void {
   // @ts-expect-error -- only the adapter provides domains
-  exports['bnana-phone-data'].provide('bank', bank);
+  exports['bnana-data'].provide('bank', bank);
 }
 
-exports['bnana-phone-data'].registerApp({
+exports['bnana-data'].registerApp({
   id: 'my-app',
   name: 'My App',
   icon: 'star',

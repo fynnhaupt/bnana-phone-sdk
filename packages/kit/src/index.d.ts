@@ -1,4 +1,4 @@
-import type { Photo, Place } from '@bnana-phone/contracts';
+import type { Photo, Place } from '@bnana/contracts';
 import type { ComponentType, ReactNode } from 'react';
 
 // --- The app ---
@@ -6,10 +6,10 @@ import type { ComponentType, ReactNode } from 'react';
 /**
  * What the entry of an app exports as `default`.
  *
- * The name, icon and actions of the app are not here: its resource registers them, so that the
- * phone knows them before it loads the module.
+ * The name, icon and actions of the app are not here: its resource registers them, so that
+ * core knows them before it loads the module.
  */
-export interface PhoneApp {
+export interface BnanaApp {
   /** The screen that the app starts with. */
   home: ComponentType;
   /**
@@ -45,13 +45,13 @@ export interface PictureProps {
   alt: string;
 }
 
-/** Shows a photo. An `<img>` can't show one that the phone keeps, as it only has its reference. */
+/** Shows a photo. An `<img>` can't show one that Bnana keeps, as it only has its reference. */
 export declare function Picture(props: PictureProps): ReactNode;
 
 // --- Screens ---
 
 /**
- * Text only, so pass an id and not what it stands for: the phone keeps the params while the app is
+ * Text only, so pass an id and not what it stands for: core keeps the params while the app is
  * closed, and what they stand for may have changed until it is opened again.
  */
 export type ScreenParams = Record<string, string>;
@@ -72,7 +72,7 @@ export declare function useParams(): Partial<ScreenParams>;
 // --- Actions ---
 
 /**
- * `image` is a URL, or a reference `photo:<uuid>` to a photo that the phone keeps. Both are short
+ * `image` is a URL, or a reference `photo:<uuid>` to a photo that Bnana keeps. Both are short
  * enough to save and send. Show it with `Picture`.
  */
 export type PickedPhoto = Pick<Photo, 'image'>;
@@ -88,7 +88,7 @@ export interface PickedContact {
  *
  * `input` is what it takes and `result` what comes back, `undefined` for nothing.
  */
-export interface PhoneActions {
+export interface DeviceActions {
   'photo.pick': { input: undefined; result: PickedPhoto };
   'photo.share': { input: PickedPhoto; result: undefined };
   'contact.pick': { input: undefined; result: PickedContact };
@@ -111,14 +111,14 @@ export interface PhoneActions {
  */
 export type CustomActionName = `${string}:${string}`;
 
-export type ActionName = keyof PhoneActions | CustomActionName;
+export type ActionName = keyof DeviceActions | CustomActionName;
 
-export type ActionInput<Name extends ActionName> = Name extends keyof PhoneActions
-  ? PhoneActions[Name]['input']
+export type ActionInput<Name extends ActionName> = Name extends keyof DeviceActions
+  ? DeviceActions[Name]['input']
   : unknown;
 
-export type ActionResult<Name extends ActionName> = Name extends keyof PhoneActions
-  ? PhoneActions[Name]['result']
+export type ActionResult<Name extends ActionName> = Name extends keyof DeviceActions
+  ? DeviceActions[Name]['result']
   : unknown;
 
 /** One argument, or none if `Value` can be left out. */
@@ -131,7 +131,7 @@ type Argument<Value> = undefined extends Value ? [value?: Value] : [value: Value
 export type ActionStatus = 'idle' | 'open' | 'done' | 'cancelled';
 
 export interface ActionHandle<Name extends ActionName> {
-  /** `false` if no app on this phone handles the action. Leave the button out then. */
+  /** `false` if no app on this device handles the action. Leave the button out then. */
   isAvailable: boolean;
   /** Opens the app that handles it. */
   open: (...input: Argument<ActionInput<Name>>) => void;
@@ -175,8 +175,10 @@ export declare function useActionInput<Name extends ActionName>(
   name: Name
 ): ActionRequest<Name> | undefined;
 
-/** Hands something over to another app, which opens with it filled in. */
-export interface Phone {
+/**
+ * The device the app runs on. Hands something over to another app, which opens with it filled in.
+ */
+export interface Device {
   /** Short for `photo.share`. */
   sharePhoto(photo: ActionInput<'photo.share'>): void;
   /** Short for `call.start`. */
@@ -185,11 +187,11 @@ export interface Phone {
   openChat(chat: ActionInput<'chat.open'>): void;
   /** Short for `money.send`. For whether it went, use `useAction('money.send')`. */
   sendMoney(payment: ActionInput<'money.send'>): void;
-  /** Opens nothing: the phone sets the waypoint itself. */
+  /** Opens nothing: core sets the waypoint itself. */
   setWaypoint(place: Place): void;
 }
 
-export declare const phone: Phone;
+export declare const device: Device;
 
 // --- The resource of the app ---
 
@@ -201,7 +203,7 @@ export declare function callResource(name: string, payload?: object): Promise<un
 
 /**
  * Calls `handler` with news that the client script of the app's own resource sends with
- * `exports['bnana-phone-core'].sendToApp(name, data)`, as long as this component is on the page.
+ * `exports['bnana-core'].sendToApp(name, data)`, as long as this component is on the page.
  *
  * Nothing is kept: news that comes while the app isn't loaded or its screen isn't there is lost. So
  * load what matters again with `callResource` when the screen opens. Check the data before you use

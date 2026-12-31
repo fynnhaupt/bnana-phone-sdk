@@ -1,4 +1,4 @@
-import type { Provider } from '@bnana-phone/contracts';
+import type { Provider } from '@bnana/contracts';
 
 const config: Provider<'config'> = {
   contract: 1,
@@ -20,4 +20,4 @@ const config: Provider<'config'> = {
   actions: {}
 };
 
-exports['bnana-phone-data'].provide('config', config);
+exports['bnana-data'].provide('config', config);

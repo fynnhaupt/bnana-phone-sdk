@@ -1,5 +1,5 @@
 /**
- * What the phone provides, with the names of each module. An app with a React of its own would break,
+ * What core provides, with the names of each module. An app with a React of its own would break,
  * as hooks need the same one.
  *
  * Without `react-dom/client`: an app must not make a root of its own.
@@ -72,12 +72,12 @@ export const provided = {
     'useFormStatus',
     'version'
   ],
-  '@bnana-phone/kit': [
+  '@bnana/kit': [
     'Button',
     'Picture',
     'Screen',
     'callResource',
-    'phone',
+    'device',
     'useAction',
     'useActionInput',
     'useContactPicker',

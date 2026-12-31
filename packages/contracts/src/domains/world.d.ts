@@ -17,7 +17,7 @@ export interface CityClock {
   speed: number;
 }
 
-/** What the status bar shows. It is only shown: nothing on the phone stops working. */
+/** What the status bar shows. It is only shown: nothing on the device stops working. */
 export interface DeviceState {
   /** In percent, 0 to 100. Left out, core shows its own. */
   battery?: number;

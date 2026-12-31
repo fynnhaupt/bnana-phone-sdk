@@ -1,5 +1,5 @@
 ---
-'@bnana-phone/contracts': minor
+'@bnana/contracts': minor
 ---
 
 Prepare the contract for being built:

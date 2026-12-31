@@ -239,7 +239,7 @@ importers:
 
   packages/kit:
     dependencies:
-      '@bnana-phone/contracts':
+      '@bnana/contracts':
         specifier: workspace:^
         version: link:../contracts
     devDependencies:

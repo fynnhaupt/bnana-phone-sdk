@@ -1,4 +1,20 @@
-# @bnana-phone/kit
+# @bnana/kit
+
+## 0.1.0-rc.3
+
+### Minor Changes
+
+- [#14](https://github.com/fynnhaupt/bnana-sdk/pull/14) [`89dd75c`](https://github.com/fynnhaupt/bnana-sdk/commit/89dd75cd5ab1a8d0c6f489e3bb62867e75a6f9d6) Thanks [@fynnhaupt](https://github.com/fynnhaupt)! - Bnana gets more than one device, so the names no longer say "phone" where something belongs to all of them. The packages were `@bnana-phone/contracts` and `@bnana-phone/kit` before. There are no aliases for the old names, and apps have to be built again:
+
+  - The resources are now called `bnana-core` and `bnana-data`. Their exports and events have the new names too, such as `bnana-data:serviceCall`.
+  - Contracts: `Player` in place of `PhonePlayer`, and `News` in place of `PhoneNews`.
+  - Kit: `BnanaApp` in place of `PhoneApp`, `device` and its type `Device` in place of `phone` and `Phone`, and `DeviceActions` in place of `PhoneActions`.
+  - The Vite plugin: `bnanaApp` with `BnanaAppOptions`, in place of `phoneApp` with `PhoneAppOptions`. What it builds asks `Symbol.for('bnana')` for React and the kit.
+
+### Patch Changes
+
+- Updated dependencies [[`89dd75c`](https://github.com/fynnhaupt/bnana-sdk/commit/89dd75cd5ab1a8d0c6f489e3bb62867e75a6f9d6)]:
+  - @bnana/contracts@0.1.0-rc.3
 
 ## 0.1.0-rc.2
 

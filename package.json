@@ -1,6 +1,6 @@
 {
-  "name": "bnana-phone-sdk",
-  "description": "The npm packages for building on the Bnana Phone for americasm.",
+  "name": "bnana-sdk",
+  "description": "The npm packages for building on Bnana for americasm.",
   "private": true,
   "scripts": {
     "format": "prettier --check --ignore-unknown .",

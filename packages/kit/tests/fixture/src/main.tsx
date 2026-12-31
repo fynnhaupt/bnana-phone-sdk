@@ -1,6 +1,6 @@
 import './styles.css';
 
-import { Button, Screen, usePhotoPicker, type PhoneApp } from '@bnana-phone/kit';
+import { Button, Screen, usePhotoPicker, type BnanaApp } from '@bnana/kit';
 import { lazy, Suspense, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -26,4 +26,4 @@ function Home() {
   );
 }
 
-export default { home: Home } satisfies PhoneApp;
+export default { home: Home } satisfies BnanaApp;

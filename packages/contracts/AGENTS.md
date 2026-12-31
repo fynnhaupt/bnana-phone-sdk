@@ -1,11 +1,11 @@
 ## Package
 
-`@bnana-phone/contracts`: the types of the contract between core, data resource and adapter of the Bnana Phone. Types only.
+`@bnana/contracts`: the types of the contract between core, data resource and adapter of Bnana. Types only.
 
 ## Layout
 
 - `src/index.d.ts` — the only entry; exports every type of the other files
-- `src/basics.d.ts` — what the domains share, such as `Action`, `Result` and `PhonePlayer`
+- `src/basics.d.ts` — what the domains share, such as `Action`, `Result` and `Player`
 - `src/identity.d.ts` — `identity`, which differs from the other domains
 - `src/domains/` — one file per domain, with its `<Name>Domain` and the types in it
 - `src/apps.d.ts` — what a custom app says about itself, for `registerApp`

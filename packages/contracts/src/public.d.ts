@@ -1,6 +1,6 @@
 import type { CustomApp } from './apps.js';
-import type { PhonePlayer, Result } from './basics.js';
-import type { PhoneNews } from './core.js';
+import type { Player, Result } from './basics.js';
+import type { News } from './core.js';
 import type { CalendarEvent } from './domains/calendar.js';
 import type { Mail } from './domains/mail.js';
 import type { SendableContent } from './domains/messages.js';
@@ -14,16 +14,16 @@ export type Sent = Result<
   'unknown-character' | 'unknown-number' | 'invalid' | 'full'
 >;
 
-export interface PublicExports extends Pick<PhoneNews, 'notify' | 'findPlayer'> {
+export interface PublicExports extends Pick<News, 'notify' | 'findPlayer'> {
   /**
-   * Adds an app to the phone. Its resource calls this when it starts, and again when
-   * `bnana-phone-data` does. Returns `false` if it is refused, and prints why. The data resource finds
+   * Adds an app to the devices. Its resource calls this when it starts, and again when
+   * `bnana-data` does. Returns `false` if it is refused, and prints why. The data resource finds
    * out `resource` and `version` of a `RegisteredApp` itself, and ignores them if an app passes them.
    */
   registerApp(this: void, app: CustomApp): boolean;
 
   /** `player` is left out if the character isn't on the server. */
-  findNumber(this: void, number: string): { characterId: string; player?: PhonePlayer } | undefined;
+  findNumber(this: void, number: string): { characterId: string; player?: Player } | undefined;
   /** The number of a character, which gets one if it has none. */
   getNumber(this: void, characterId: string): string;
 
@@ -41,29 +41,29 @@ export interface PublicExports extends Pick<PhoneNews, 'notify' | 'findPlayer'> 
 
 export interface PublicEvents {
   /** Somebody wrote to a number of `services` in `config`, such as 911. */
-  'bnana-phone-data:serviceMessage': (
+  'bnana-data:serviceMessage': (
     this: void,
-    message: { serviceId: string; from: PhonePlayer; content: SendableContent }
+    message: { serviceId: string; from: Player; content: SendableContent }
   ) => void;
   /** The same for a call. The script says who takes it with `routeCall`. */
-  'bnana-phone-data:serviceCall': (
+  'bnana-data:serviceCall': (
     this: void,
-    call: { id: string; serviceId: string; from: PhonePlayer }
+    call: { id: string; serviceId: string; from: Player }
   ) => void;
   /**
-   * The player with whom `routeCall` let a call ring doesn't take it. `declined`: also if the phone
+   * The player with whom `routeCall` let a call ring doesn't take it. `declined`: also if core
    * did that by itself, as in airplane mode. `no-answer`: it rang for too long, or the player left.
    *
    * The call goes on for the caller for at least a few seconds, so the script can route it to
    * somebody else. This isn't told when the caller hangs up, or when the script has routed the call
    * to another player itself.
    */
-  'bnana-phone-data:serviceCallDeclined': (
+  'bnana-data:serviceCallDeclined': (
     this: void,
     call: {
       id: string;
       serviceId: string;
-      target: PhonePlayer;
+      target: Player;
       reason: 'declined' | 'no-answer';
     }
   ) => void;

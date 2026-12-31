@@ -1,20 +1,20 @@
-# @bnana-phone/kit
+# @bnana/kit
 
-For custom apps of the Bnana Phone, a phone for [AmericasM](https://github.com/Vonsek/AmericasM): the types of what an app can use, and a [Vite](https://vite.dev) plugin that builds it.
+For custom apps of Bnana, which brings a phone to [AmericasM](https://github.com/Vonsek/AmericasM) servers: the types of what an app can use, and a [Vite](https://vite.dev) plugin that builds it.
 
-> **Status: release candidate.** The phone loads custom apps since `0.1.0-rc.0` of `bnana-phone-core` and `bnana-phone-data`. Names and types may still change.
+> **Status: release candidate.** It goes with `bnana-core` and `bnana-data`. Names and types may still change.
 
 ## How it works
 
-A custom app is a resource of its own. It has no page: it brings one JavaScript module, which the phone loads into its own page and shows like a built-in app. The phone also hands it React and the kit, because hooks fail with two Reacts on a page. So this package has only the types of the kit, and the plugin puts neither into the app: `app.js` takes both from the phone when it is loaded.
+A custom app is a resource of its own. It has no page: it brings one JavaScript module, which `bnana-core` loads into its own page and shows like a built-in app. Core also hands it React and the kit, because hooks fail with two Reacts on a page. So this package has only the types of the kit, and the plugin puts neither into the app: `app.js` takes both from core when it is loaded.
 
 ## Installation
 
 ```sh
-pnpm add -D @bnana-phone/kit@rc @types/react typescript vite
+pnpm add -D "@bnana/kit@^0.1.0-rc.3" @types/react typescript vite
 ```
 
-Without `@rc` you get 0.0.0, whose apps the phone can't load.
+Name a version, as there are only release candidates so far: without one, npm may give you another than the newest.
 
 You don't need `react` itself, unless a package you use asks for it.
 
@@ -24,10 +24,10 @@ Add the plugin to `vite.config.ts`:
 
 ```ts
 import { defineConfig } from 'vite';
-import { phoneApp } from '@bnana-phone/kit/vite';
+import { bnanaApp } from '@bnana/kit/vite';
 
 export default defineConfig({
-  plugins: [phoneApp({ entry: 'src/app/main.tsx' })]
+  plugins: [bnanaApp({ entry: 'src/app/main.tsx' })]
 });
 ```
 
@@ -38,11 +38,11 @@ export default defineConfig({
 files = ["dist/ui/**/*"]
 ```
 
-- **From the phone:** `react` with its JSX and compiler runtimes, `react-dom` and `@bnana-phone/kit`. This also works for packages in CommonJS that require React. The build fails on anything else of React, such as `react-dom/client`: an app makes no root of its own.
+- **From core:** `react` with its JSX and compiler runtimes, `react-dom` and `@bnana/kit`. This also works for packages in CommonJS that require React. The build fails on anything else of React, such as `react-dom/client`: an app makes no root of its own.
 - **All in one file:** dynamic imports end up in `app.js`, so `lazy` saves no loading. Images and fonts that you import stay files.
-- **Not possible:** workers, which AmericasM doesn't allow. The build fails on one, but it can't find one that the code makes itself, as in `new Worker(URL.createObjectURL(blob))`. Vite's `public` folder is ignored, as its files would be looked for in the phone and not in your resource.
-- **No URLs to somewhere else:** AmericasM refuses a whole file with one in it, even in a comment, so the build fails on it. If it is only text, such as a link in an error of a library, add it to the option `textLinks`: `phoneApp({ entry, textLinks: ['https://example.com/docs'] })`. In the build it then begins with `links://`, which nobody can open but `new URL` still takes. AmericasM also refuses `eval` and `new Function`, which the build doesn't look for: `americasm-cli validate` does.
-- **Only for builds:** the plugin does nothing in `vite dev`, as an app only runs in the phone. Where something imports the kit without the phone, it throws an error that says so.
+- **Not possible:** workers, which AmericasM doesn't allow. The build fails on one, but it can't find one that the code makes itself, as in `new Worker(URL.createObjectURL(blob))`. Vite's `public` folder is ignored, as its files would be looked for in core and not in your resource.
+- **No URLs to somewhere else:** AmericasM refuses a whole file with one in it, even in a comment, so the build fails on it. If it is only text, such as a link in an error of a library, add it to the option `textLinks`: `bnanaApp({ entry, textLinks: ['https://example.com/docs'] })`. In the build it then begins with `links://`, which nobody can open but `new URL` still takes. AmericasM also refuses `eval` and `new Function`, which the build doesn't look for: `americasm-cli validate` does.
+- **Only for builds:** the plugin does nothing in `vite dev`, as an app only runs in core. Where something imports the kit without core, it throws an error that says so.
 
 ## The app
 
@@ -54,10 +54,10 @@ import {
   Picture,
   Screen,
   callResource,
-  phone,
+  device,
   usePhotoPicker,
-  type PhoneApp
-} from '@bnana-phone/kit';
+  type BnanaApp
+} from '@bnana/kit';
 
 function NewPost() {
   const photo = usePhotoPicker();
@@ -67,12 +67,12 @@ function NewPost() {
       <Button onClick={photo.open}>Choose photo</Button>
       {photo.value && <Picture image={photo.value.image} alt="" />}
       <Button onClick={() => callResource('post', { image: photo.value?.image })}>Post</Button>
-      <Button onClick={() => phone.call('555-0142')}>Call support</Button>
+      <Button onClick={() => device.call('555-0142')}>Call support</Button>
     </Screen>
   );
 }
 
-export default { home: NewPost } satisfies PhoneApp;
+export default { home: NewPost } satisfies BnanaApp;
 ```
 
 | Export                               | What it is for                                                                                   |
@@ -80,20 +80,20 @@ export default { home: NewPost } satisfies PhoneApp;
 | `Screen`, `Button`, `Picture`        | The first components                                                                             |
 | `usePhotoPicker`, `useContactPicker` | Let the player choose something. The app gets only that                                          |
 | `useNavigate`, `useParams`           | [Go to another screen](#screens) of the app, and what this one was opened with                   |
-| `phone`                              | Hands something to another app: `sharePhoto`, `call`, `openChat`, `sendMoney`, and `setWaypoint` |
+| `device`                             | Hands something to another app: `sharePhoto`, `call`, `openChat`, `sendMoney`, and `setWaypoint` |
 | `useAction`                          | Any [action](#actions), also of a custom app                                                     |
 | `useActionInput`                     | For a screen that does an action for another app: what it was asked for                          |
 | `callResource`                       | Calls a NUI callback of the app's own resource                                                   |
 | `useResourceNews`                    | Gets [news](#news-from-the-resource) from the client script of the app's own resource            |
 
-Show a photo with `Picture`. The `image` of one that the phone keeps itself is not a URL but a reference such as `photo:<uuid>`, which an `<img>` can't show. Either is short enough to save and send.
+Show a photo with `Picture`. The `image` of one that Bnana keeps itself is not a URL but a reference such as `photo:<uuid>`, which an `<img>` can't show. Either is short enough to save and send.
 
 ## Screens
 
 The other screens of the app are in `screens`, by name. Params are text, so pass an id:
 
 ```tsx
-import { Button, Screen, useNavigate, useParams, type PhoneApp } from '@bnana-phone/kit';
+import { Button, Screen, useNavigate, useParams, type BnanaApp } from '@bnana/kit';
 
 function Feed() {
   const navigate = useNavigate();
@@ -116,24 +116,24 @@ function Post() {
   );
 }
 
-export default { home: Feed, screens: { Post } } satisfies PhoneApp;
+export default { home: Feed, screens: { Post } } satisfies BnanaApp;
 ```
 
-The phone unmounts a screen while another one or another app is open, so state in it is lost.
+Core unmounts a screen while another one or another app is open, so state in it is lost.
 
 ## News from the resource
 
-The client script of the app's resource can tell the app something without being asked, with an export of the phone. In Lua or TypeScript:
+The client script of the app's resource can tell the app something without being asked, with an export of core. In Lua or TypeScript:
 
 ```ts
-exports['bnana-phone-core'].sendToApp('posted', { postId: '1' });
+exports['bnana-core'].sendToApp('posted', { postId: '1' });
 ```
 
 A screen gets it with `useResourceNews`:
 
 ```tsx
 import { useEffect, useState } from 'react';
-import { Screen, callResource, useResourceNews } from '@bnana-phone/kit';
+import { Screen, callResource, useResourceNews } from '@bnana/kit';
 
 function Feed() {
   const [count, setCount] = useState(0);
@@ -152,11 +152,11 @@ function Feed() {
 }
 ```
 
-The phone keeps no news: what comes while the app isn't loaded, or while the screen isn't there, is lost. So load what matters again when the screen opens, as above. Check the data that comes with the news before you use it.
+Core keeps no news: what comes while the app isn't loaded, or while the screen isn't there, is lost. So load what matters again when the screen opens, as above. Check the data that comes with the news before you use it.
 
 ## Styles
 
-The phone keeps the styles of an app inside of it, and shows what the player sees in a second page that only has a copy of the elements. So these don't work:
+Core keeps the styles of an app inside of it, and shows what the player sees in a second page that only has a copy of the elements. So these don't work:
 
 - `:hover`, `:active` and `:focus`. Use `[data-hover]`, `[data-pressed]` and `[data-focus]`.
 - Variables on `:root`. Use a class or `:scope`. For the same reason Tailwind doesn't work as it is.

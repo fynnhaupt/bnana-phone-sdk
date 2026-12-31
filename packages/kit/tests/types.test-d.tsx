@@ -5,7 +5,7 @@ import {
   Picture,
   Screen,
   callResource,
-  phone,
+  device,
   useAction,
   useActionInput,
   useContactPicker,
@@ -16,10 +16,10 @@ import {
   type ActionInput,
   type ActionResult,
   type ActionStatus,
-  type PhoneApp,
+  type BnanaApp,
   type PickedContact,
   type PickedPhoto
-} from '@bnana-phone/kit';
+} from '@bnana/kit';
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -47,7 +47,7 @@ function NewPost() {
       {photo.value && <Picture image={photo.value.image} alt="" />}
       {request && <Button onClick={request.finish}>Share {shared}</Button>}
       <Button onClick={() => callResource('post', { image: photo.value?.image })}>Post</Button>
-      <Button onClick={() => phone.call('555-0142')}>Call support</Button>
+      <Button onClick={() => device.call('555-0142')}>Call support</Button>
     </Screen>
   );
 }
@@ -92,7 +92,7 @@ function Friend() {
 export default {
   home: Friend,
   screens: { NewPost }
-} satisfies PhoneApp;
+} satisfies BnanaApp;
 
 export function useMistakes() {
   // @ts-expect-error -- an action without a prefix that isn't ours
@@ -114,9 +114,9 @@ export function useMistakes() {
   // @ts-expect-error -- it may not have been chosen yet
   void usePhotoPicker().value.image;
   // @ts-expect-error -- a number is text
-  phone.call(5550142);
+  device.call(5550142);
   // @ts-expect-error -- a place needs an id and a name
-  phone.setWaypoint({ position: { x: 0, y: 0, z: 0 } });
+  device.setWaypoint({ position: { x: 0, y: 0, z: 0 } });
   // @ts-expect-error -- the answer of the resource has to be checked first
   void callResource('post').then((answer) => answer.id);
   // @ts-expect-error -- news of the resource has to be checked first
@@ -129,7 +129,7 @@ export function useMistakes() {
 export const untitled = <Screen>Text</Screen>;
 
 // @ts-expect-error -- an app needs a screen to start with
-export const empty: PhoneApp = { screens: { NewPost } };
+export const empty: BnanaApp = { screens: { NewPost } };
 
 // @ts-expect-error -- a picture needs a text for those who can't see it
 export const undescribed = <Picture image="photo:1" />;

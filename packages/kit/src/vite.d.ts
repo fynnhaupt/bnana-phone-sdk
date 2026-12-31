@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite';
 
-export interface PhoneAppOptions {
+export interface BnanaAppOptions {
   /** The module that exports the app as `default`, from the Vite root, such as `src/app/main.tsx`. */
   entry: string;
   /**
@@ -16,8 +16,8 @@ export interface PhoneAppOptions {
  * `assets/` with the images and fonts it imports. They land in `dist/ui/`, or in `build.outDir` if
  * that is set.
  *
- * React and the kit are not in there: `app.js` takes both from the phone. The build fails on
- * whatever the phone or AmericasM would refuse: other files, parts of React that the phone doesn't
+ * React and the kit are not in there: `app.js` takes both from core. The build fails on
+ * whatever core or AmericasM would refuse: other files, parts of React that core doesn't
  * provide, and URLs to somewhere else.
  */
-export declare function phoneApp(options: PhoneAppOptions): Plugin[];
+export declare function bnanaApp(options: BnanaAppOptions): Plugin[];

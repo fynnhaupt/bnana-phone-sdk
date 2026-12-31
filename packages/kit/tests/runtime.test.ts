@@ -7,8 +7,8 @@ import ts from 'typescript';
 
 const src = path.join(import.meta.dirname, '../src');
 
-it('says what is wrong when something imports the kit without the phone', async () => {
-  await assert.rejects(import('@bnana-phone/kit'), /the phone provides the kit itself/);
+it('says what is wrong when something imports the kit without core', async () => {
+  await assert.rejects(import('@bnana/kit'), /bnana-core provides the kit itself/);
 });
 
 // With a name missing, the browser would complain about that instead of showing our message.

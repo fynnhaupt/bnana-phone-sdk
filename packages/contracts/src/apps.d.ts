@@ -8,7 +8,7 @@ export interface CustomApp {
   name: string;
   icon: IconName;
   color: AppColor;
-  /** The version of the interface of `@bnana-phone/kit` it was built with. */
+  /** The version of the interface of `@bnana/kit` it was built with. */
   kit: 1;
   /**
    * The built script, such as `dist/ui/app.js`: a path in the resource, listed under `[nui] files`.

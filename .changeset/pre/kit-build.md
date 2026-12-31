@@ -1,5 +1,5 @@
 ---
-'@bnana-phone/kit': minor
+'@bnana/kit': minor
 ---
 
 Build apps in the way the phone is going to load them, and add the missing types:

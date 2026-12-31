@@ -1,5 +1,5 @@
 import type { RegisteredApp } from './apps.js';
-import type { Action, PhonePlayer, Result } from './basics.js';
+import type { Action, Player, Result } from './basics.js';
 import type { AdsDomain } from './domains/ads.js';
 import type { AlarmsDomain } from './domains/alarms.js';
 import type { BankDomain } from './domains/bank.js';
@@ -39,24 +39,19 @@ export interface Domains {
 
 export type ActionHandler<Item> =
   Item extends Action<infer Payload, infer Data, infer Failure>
-    ? (
-        this: void,
-        player: PhonePlayer,
-        payload: Payload,
-        requestId: string
-      ) => Result<Data, Failure>
+    ? (this: void, player: Player, payload: Payload, requestId: string) => Result<Data, Failure>
     : never;
 
 export interface Provider<Name extends keyof Domains> {
   contract: 1;
-  load: (this: void, player: PhonePlayer) => Domains[Name]['snapshot'];
+  load: (this: void, player: Player) => Domains[Name]['snapshot'];
   actions: {
     [Key in keyof Domains[Name]['actions']]: ActionHandler<Domains[Name]['actions'][Key]>;
   };
 }
 
 /** All that can be told without being asked. */
-export interface PhoneNews {
+export interface News {
   /** To a player by `source`, or to `all`. Returns `false` if nobody could get it. */
   push<Name extends keyof Domains, Key extends keyof Domains[Name]['events']>(
     this: void,
@@ -74,20 +69,20 @@ export interface PhoneNews {
     notification: { app: AppId; title: string; body: string }
   ): boolean;
   /** The player of a character, if they are on the server. */
-  findPlayer(this: void, characterId: string): PhonePlayer | undefined;
+  findPlayer(this: void, characterId: string): Player | undefined;
 }
 
 export interface DataResource {
   contract: 1;
   identity: IdentityProvider;
-  /** One that is left out is empty on the phone. */
+  /** One that is left out is empty on the device. */
   domains: { [Name in keyof Domains]?: Provider<Name> };
 }
 
-export interface CoreExports extends PhoneNews {
+export interface CoreExports extends News {
   /** Returns `false` if core refuses it, and prints why. */
   registerData(this: void, data: DataResource): boolean;
-  /** The phones load these domains again, or everything after a change of `identity`. */
+  /** All devices load these domains again, or everything after a change of `identity`. */
   reload(this: void, domains: (keyof Domains | 'identity')[]): void;
   /**
    * Adds a custom app, or replaces the one the same resource registered before. Returns `false` if
@@ -97,15 +92,15 @@ export interface CoreExports extends PhoneNews {
   /** When the resource of the app stops. */
   unregisterApp(this: void, id: string): void;
   /** Who stands close enough to get a card or a note. */
-  getNearbyPlayers(this: void, source: number): PhonePlayer[];
+  getNearbyPlayers(this: void, source: number): Player[];
 }
 
 /** The exports of core on the client, for the client script of a custom app's resource. */
 export interface CoreClientExports {
   /**
    * Sends news to the app of the resource that calls this, which gets it with `useResourceNews` of
-   * `@bnana-phone/kit`. Nothing is kept for later: it only arrives while the app is loaded. Returns
-   * `false` if the page of the phone can't get it, such as when the resource has no app.
+   * `@bnana/kit`. Nothing is kept for later: it only arrives while the app is loaded. Returns
+   * `false` if the page of core can't get it, such as when the resource has no app.
    */
   sendToApp(this: void, name: string, data?: object): boolean;
 }

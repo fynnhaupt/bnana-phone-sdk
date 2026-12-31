@@ -1,4 +1,4 @@
-# @bnana-phone/kit
+# @bnana/kit
 
 ## 0.1.0-rc.2
 

@@ -12,24 +12,24 @@ import * as ReactDOM from 'react-dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build, resolveConfig, type BuildOptions } from 'vite';
 
-import { phoneApp, type PhoneAppOptions } from '@bnana-phone/kit/vite';
+import { bnanaApp, type BnanaAppOptions } from '@bnana/kit/vite';
 
 import { provided } from '../src/provided.js';
 
 const root = path.join(import.meta.dirname, 'fixture');
-const PHONE = Symbol.for('bnana-phone');
+const CORE = Symbol.for('bnana');
 
 let outDir: string;
 let count = 0;
 
 /** Builds into a new folder, as Node keeps a module it has loaded. */
-async function buildApp(options: PhoneAppOptions, buildOptions: BuildOptions = {}) {
+async function buildApp(options: BnanaAppOptions, buildOptions: BuildOptions = {}) {
   const dir = path.join(outDir, String(count++));
   await build({
     root,
     configFile: false,
     logLevel: 'silent',
-    plugins: [phoneApp(options)],
+    plugins: [bnanaApp(options)],
     build: { ...buildOptions, outDir: dir, emptyOutDir: true }
   });
   const found = await readdir(dir, { recursive: true, withFileTypes: true });
@@ -42,19 +42,19 @@ async function buildApp(options: PhoneAppOptions, buildOptions: BuildOptions = {
   return { dir, files, code: await readFile(path.join(dir, 'app.js'), 'utf8') };
 }
 
-/** What the phone puts on its page before it loads an app. */
-function providePhone(kit: object, askedBy: string[] = []) {
+/** What core puts on its page before it loads an app. */
+function provideCore(kit: object, askedBy: string[] = []) {
   const modules = {
     react: React,
     'react/jsx-runtime': jsxRuntime,
     'react-dom': ReactDOM,
-    '@bnana-phone/kit': kit
+    '@bnana/kit': kit
   };
   const provide = (url: string) => {
     askedBy.push(url);
     return modules;
   };
-  Object.defineProperty(globalThis, PHONE, { value: { provide }, configurable: true });
+  Object.defineProperty(globalThis, CORE, { value: { provide }, configurable: true });
 }
 
 function load(dir: string) {
@@ -75,14 +75,14 @@ before(async () => {
 
 after(() => rm(outDir, { recursive: true, force: true }));
 
-describe('phoneApp', () => {
+describe('bnanaApp', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
 
   before(async () => {
     app = await buildApp({ entry: 'src/main.tsx' });
   });
 
-  after(() => Reflect.deleteProperty(globalThis, PHONE));
+  after(() => Reflect.deleteProperty(globalThis, CORE));
 
   it('gives one module, one stylesheet and the pictures as files', () => {
     assert.deepEqual(
@@ -99,7 +99,7 @@ describe('phoneApp', () => {
   });
 
   it('builds into dist/ui unless the app says otherwise', async () => {
-    const plugins = [phoneApp({ entry: 'src/main.tsx' })];
+    const plugins = [bnanaApp({ entry: 'src/main.tsx' })];
     const config = await resolveConfig({ root, configFile: false, plugins }, 'build');
     assert.equal(config.build.outDir, 'dist/ui');
   });
@@ -109,20 +109,20 @@ describe('phoneApp', () => {
     assert.doesNotMatch(app.code, /\brequire\(/);
     // Something that only React's own code has.
     assert.doesNotMatch(app.code, /react\.transitional\.element|__CLIENT_INTERNALS/);
-    assert.doesNotMatch(app.code, /the phone provides the kit itself/);
+    assert.doesNotMatch(app.code, /bnana-core provides the kit itself/);
   });
 
   // Hooks throw with a second React, also those of the CommonJS package in the fixture.
-  it('runs with the React and the kit of the phone', async () => {
+  it('runs with the React and the kit of core', async () => {
     const askedBy: string[] = [];
-    providePhone(kit, askedBy);
-    const { default: phone } = await load(app.dir);
+    provideCore(kit, askedBy);
+    const { default: loaded } = await load(app.dir);
 
-    const html = renderToStaticMarkup(React.createElement(phone.home));
+    const html = renderToStaticMarkup(React.createElement(loaded.home));
     assert.match(html, /<main title="legacy-production">/);
     assert.match(html, /<button>Open<\/button>/);
 
-    // The phone tells from it which resource the app belongs to.
+    // Core tells from it which resource the app belongs to.
     const url = pathToFileURL(path.join(app.dir, 'app.js')).href;
     assert.deepEqual(askedBy, [url]);
     // The address of a picture is right wherever the page is.
@@ -130,16 +130,16 @@ describe('phoneApp', () => {
     assert.ok(html.includes(`src="${new URL(picture, url).href}"`));
   });
 
-  it('says which part of the kit an older phone does not have', async () => {
+  it('says which part of the kit an older core does not have', async () => {
     const { dir } = await buildApp({ entry: 'src/main.tsx' });
-    providePhone({ ...kit, usePhotoPicker: undefined });
-    await assert.rejects(load(dir), /needs a newer Bnana Phone: usePhotoPicker is missing/);
+    provideCore({ ...kit, usePhotoPicker: undefined });
+    await assert.rejects(load(dir), /needs a newer bnana-core: usePhotoPicker is missing/);
   });
 
-  it('says that it needs the phone', async () => {
+  it('says that it needs core', async () => {
     const { dir } = await buildApp({ entry: 'src/main.tsx' });
-    Reflect.deleteProperty(globalThis, PHONE);
-    await assert.rejects(load(dir), /only runs in the Bnana Phone/);
+    Reflect.deleteProperty(globalThis, CORE);
+    await assert.rejects(load(dir), /only runs in bnana-core/);
   });
 
   it('puts all styles into one file, with the pictures next to it', async () => {
@@ -176,7 +176,7 @@ describe('phoneApp', () => {
     );
   });
 
-  it('refuses what the phone does not provide', async () => {
+  it('refuses what core does not provide', async () => {
     await assert.rejects(
       buildApp({ entry: 'src/with-root.ts' }),
       /does not provide react-dom\/client/
@@ -225,11 +225,11 @@ describe('phoneApp', () => {
   });
 });
 
-// A name that is missing there can't be imported, though the phone has it.
+// A name that is missing there can't be imported, though core has it.
 describe('provided', () => {
   const require = createRequire(import.meta.url);
 
-  for (const name of Object.keys(provided).filter((name) => name !== '@bnana-phone/kit')) {
+  for (const name of Object.keys(provided).filter((name) => name !== '@bnana/kit')) {
     it(`has every name of ${name}`, () => {
       const names = Object.keys(require(name)).filter((name) => !name.startsWith('__'));
       assert.deepEqual([...provided[name]!].sort(), names.sort());
@@ -239,6 +239,6 @@ describe('provided', () => {
   it('has every name of the kit', async () => {
     const code = await readFile(path.join(import.meta.dirname, '../src/index.js'), 'utf8');
     const names = [...code.matchAll(/^export const (\w+)/gm)].map((found) => found[1]);
-    assert.deepEqual([...provided['@bnana-phone/kit']!].sort(), names.sort());
+    assert.deepEqual([...provided['@bnana/kit']!].sort(), names.sort());
   });
 });

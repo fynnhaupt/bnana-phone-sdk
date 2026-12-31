@@ -8,7 +8,7 @@ export interface Ad {
   price: number;
   /** At most 200 characters. */
   text: string;
-  /** The number of the player who posted it. The phone finds the name by it. */
+  /** The number of the player who posted it. Core finds the name by it. */
   seller: string;
   postedAt: Time;
   /** In place of the picture. */

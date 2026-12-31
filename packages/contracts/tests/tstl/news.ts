@@ -1,5 +1,5 @@
 export function sendShift(this: void, characterId: string): void {
-  const sent = exports['bnana-phone-data'].sendMail(characterId, {
+  const sent = exports['bnana-data'].sendMail(characterId, {
     sender: 'Job Center',
     icon: 'briefcase',
     color: 'teal',
@@ -11,10 +11,10 @@ export function sendShift(this: void, characterId: string): void {
 }
 
 export function tellPaycheck(this: void, source: number): void {
-  exports['bnana-phone-data'].push('bank', source, 'booked', {
+  exports['bnana-data'].push('bank', source, 'booked', {
     balance: 500,
     activity: { id: '1', kind: 'paycheck', title: 'Paycheck', amount: 500, at: 0 }
   });
   // @ts-expect-error -- `push` checks the data of an event, also through `exports`
-  exports['bnana-phone-data'].push('bank', source, 'booked', { balance: '500' });
+  exports['bnana-data'].push('bank', source, 'booked', { balance: '500' });
 }

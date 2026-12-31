@@ -78,7 +78,7 @@ export interface MessagesDomain {
     deleteChat: Action<{ chatId: string }>;
   };
   events: {
-    /** `chat` comes with it, as it may be new to the phone. */
+    /** `chat` comes with it, as it may be new to core. */
     messageReceived: { chat: Chat; message: Message };
     /** The player was added to a group, or its name or members changed. */
     groupChanged: { chat: Chat };

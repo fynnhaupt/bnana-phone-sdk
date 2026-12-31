@@ -33,7 +33,7 @@ import type {
   ServiceExports,
   Settings,
   Vehicle
-} from '@bnana-phone/contracts';
+} from '@bnana/contracts';
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -171,7 +171,7 @@ data.notify(1, { app: 'my-app', title: 'New post', body: '' });
 data.notify(1, { app: 1, title: 'New post', body: '' });
 
 declare const services: ServiceExports;
-export const onCall: PublicEvents['bnana-phone-data:serviceCall'] = (call) => {
+export const onCall: PublicEvents['bnana-data:serviceCall'] = (call) => {
   services.routeCall(call.id, call.from.source);
 };
 
@@ -267,7 +267,7 @@ export const payImpound: Partial<Provider<'vehicles'>['actions']> = {
 
 // --- A service call that isn't taken ---
 
-export const onDeclined: PublicEvents['bnana-phone-data:serviceCallDeclined'] = (call) => {
+export const onDeclined: PublicEvents['bnana-data:serviceCallDeclined'] = (call) => {
   expect<Equal<typeof call.reason, 'declined' | 'no-answer'>>();
   services.routeCall(call.id, call.target.source + 1);
   // @ts-expect-error -- it says who didn't take it, not who calls

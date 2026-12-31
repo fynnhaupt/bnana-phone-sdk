@@ -1,6 +1,6 @@
 {
-  "name": "@bnana-phone/contracts",
-  "description": "The types of the contract between the Bnana Phone, its data resource and its adapter, for americasm.",
+  "name": "@bnana/contracts",
+  "description": "The types of the contract between bnana-core, bnana-data and an adapter, for americasm.",
   "version": "0.1.0-rc.2",
   "license": "MIT",
   "author": {
@@ -17,7 +17,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/fynnhaupt/bnana-phone-sdk",
+    "url": "https://github.com/fynnhaupt/bnana-sdk",
     "directory": "packages/contracts"
   },
   "type": "module",

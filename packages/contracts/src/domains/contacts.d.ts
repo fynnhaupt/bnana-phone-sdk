@@ -5,7 +5,7 @@ export interface Contact {
   /** At most 30 characters. */
   name: string;
   number: string;
-  /** At most 300 characters. Never leaves the phone. */
+  /** At most 300 characters. Never shown to anybody else. */
   note: string;
   isFavorite: boolean;
   photoId?: string;

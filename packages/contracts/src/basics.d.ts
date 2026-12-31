@@ -43,7 +43,7 @@ export type Result<Data, Failure extends string> =
   { ok: true; data: Data } | { ok: false; error: Failure };
 
 /** Who asks. From core, so it can be trusted. */
-export interface PhonePlayer {
+export interface Player {
   source: number;
   characterId: string;
   number: string;

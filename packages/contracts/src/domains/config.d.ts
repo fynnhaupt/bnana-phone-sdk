@@ -45,7 +45,7 @@ export interface CatalogueApp {
   about: string;
   maker: string;
   /**
-   * Since when the server has it: it is under "New" for 14 days. Left out, `bnana-phone-data` says when it
+   * Since when the server has it: it is under "New" for 14 days. Left out, `bnana-data` says when it
    * first saw the app.
    */
   addedAt?: Time;

@@ -7,10 +7,10 @@ export interface Identity {
   number: string;
   name: string;
   /**
-   * Which devices the character owns. Left out, it is all that the server runs. With an empty list it
-   * has none, so nothing opens. After a change call `playerChanged`.
+   * Which devices the character owns. Without any, also if a script in Lua leaves this out, nothing
+   * opens. After a change call `playerChanged`.
    */
-  devices?: DeviceId[];
+  devices: DeviceId[];
 }
 
 export interface IdentityProvider {

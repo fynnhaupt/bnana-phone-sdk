@@ -96,7 +96,9 @@ const bank: Provider<'bank'> = {
 const identity: IdentityProvider = {
   contract: 1,
   load: (source) =>
-    source === 1 ? { characterId: 'a', number: '555-0142', name: 'Lena' } : undefined,
+    source === 1
+      ? { characterId: 'a', number: '555-0142', name: 'Lena', devices: ['phone'] }
+      : undefined,
   findByNumber: () => undefined
 };
 
@@ -316,7 +318,7 @@ export const strongSignal: DeviceState = { signal: 5 };
 // --- What a character owns, and what each device has of its own ---
 
 expect<Equal<DeviceId, 'phone' | 'tablet'>>();
-expect<Equal<Identity['devices'], DeviceId[] | undefined>>();
+expect<Equal<Identity['devices'], DeviceId[]>>();
 /** The number belongs to the character, so it is there without a phone, too. */
 export const withoutDevices: Identity = {
   characterId: 'a',
@@ -324,6 +326,8 @@ export const withoutDevices: Identity = {
   name: 'Lena',
   devices: []
 };
+// @ts-expect-error -- it has to say which devices there are, also none
+export const unsaid: Identity = { characterId: 'a', number: '555-0142', name: 'Lena' };
 // @ts-expect-error -- no such device
 export const withWatch: Identity = { ...withoutDevices, devices: ['watch'] };
 // @ts-expect-error -- the number is still required

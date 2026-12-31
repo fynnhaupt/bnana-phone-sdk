@@ -80,7 +80,7 @@ exports['bnana-data'].provide('config', config);
 
 Import with `import type`: there is nothing to import at runtime.
 
-`identity` can say with `devices` which devices a character owns, such as `['phone']`. Left out, it is all that the server runs. With an empty list nothing opens. The character keeps the number either way.
+`identity` says with `devices` which devices a character owns, such as `['phone']`. Without it, or with an empty list, the character has none and nothing opens. The character keeps the number either way.
 
 ## Another resource
 

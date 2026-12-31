@@ -357,6 +357,14 @@ export const saveDevice: Domains['settings']['actions']['saveDevice']['payload']
   { device: 'phone', settings: { color: 'red', hasKeyHints: true } }
 ];
 
+type DeviceDefaults = Domains['config']['snapshot']['defaultDeviceSettings'];
+expect<Equal<DeviceDefaults, Partial<Record<DeviceId, Partial<DeviceSettings>>> | undefined>>();
+export const yellowPhone: DeviceDefaults = { phone: { color: 'yellow' } };
+// @ts-expect-error -- no such device
+export const yellowWatch: DeviceDefaults = { watch: { color: 'yellow' } };
+// @ts-expect-error -- the theme is the same on all devices, so it is in `defaultSettings`
+export const darkPhone: DeviceDefaults = { phone: { theme: 'dark' } };
+
 // --- News for a custom app ---
 
 declare const coreClient: CoreClientExports;

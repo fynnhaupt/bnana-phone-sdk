@@ -157,7 +157,7 @@ AddEventHandler('onClientResourceStart', (resource) => {
 
 No version of `bnana-core` has this export yet: it comes with the next one.
 
-What a player sets up is saved for each device: the home screen in `homes` of `home`, and the wallpaper, colour and key hints in `devices` of `settings`. All other data is the same on all of them.
+What a player sets up is saved for each device: the home screen in `homes` of `home`, and the wallpaper, colour and key hints in `devices` of `settings`. An adapter can give defaults for these settings with `defaultDeviceSettings` of `config`. All other data is the same on all of them.
 
 ## A custom app
 

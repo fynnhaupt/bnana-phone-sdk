@@ -116,14 +116,18 @@ const phone: DeviceDefinition = {
   contract: 1,
   id: 'phone',
   models: {
-    own: 'my_phone_self',
-    others: { black: 'my_phone_black', white: 'my_phone_white', yellow: 'my_phone_yellow' }
+    own: 'prop_bnana_phone_self',
+    others: {
+      black: 'prop_bnana_phone_black',
+      white: 'prop_bnana_phone_white',
+      yellow: 'prop_bnana_phone_yellow'
+    }
   },
   textures: {
-    pack: 'my_phone',
-    body: { black: 'body_black', white: 'body_white', yellow: 'body_yellow' },
-    home: 'home',
-    keyHints: 'key_hints'
+    pack: 'bnana_phone',
+    body: { black: 'bnana_body_black', white: 'bnana_body_white', yellow: 'bnana_body_yellow' },
+    home: 'bnana_home',
+    keyHints: 'bnana_key_hints'
   },
   screen: {
     texture: '0x76bb9bc0e95902f1',
@@ -153,9 +157,20 @@ AddEventHandler('onClientResourceStart', (resource) => {
 });
 ```
 
+The command and the key are the device's own. They ask core to open it, or to close it if it is open:
+
+```ts
+RegisterCommand('phone', () => {
+  exports['bnana-core'].toggleDevice();
+});
+RegisterKeyMapping('phone', 'Take the phone out or put it away', 'keyboard', 'UP');
+```
+
 `registerDevice` returns `false` if core refuses the device, and prints why. Core drops it when its resource stops. Start it after `bnana-core`, as it calls an export of it.
 
-No version of `bnana-core` has this export yet: it comes with the next one.
+This is only for the devices of Bnana. Core puts its page on no other texture than theirs, and takes each only from the resource it belongs to: the phone from `bnana-phone`.
+
+No version of `bnana-core` has these exports yet: they come with the next one.
 
 What a player sets up is saved for each device: the home screen in `homes` of `home`, and the wallpaper, colour and key hints in `devices` of `settings`. An adapter can give defaults for these settings with `defaultDeviceSettings` of `config`. All other data is the same on all of them.
 

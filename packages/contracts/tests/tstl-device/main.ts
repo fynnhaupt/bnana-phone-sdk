@@ -39,3 +39,8 @@ exports['bnana-core'].registerDevice(phone);
 AddEventHandler('onClientResourceStart', (resource) => {
   if (resource === 'bnana-core') exports['bnana-core'].registerDevice(phone);
 });
+
+RegisterCommand('phone', () => {
+  exports['bnana-core'].toggleDevice();
+});
+RegisterKeyMapping('phone', 'Take the phone out or put it away', 'keyboard', 'UP');

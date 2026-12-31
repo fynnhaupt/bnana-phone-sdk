@@ -401,3 +401,4 @@ coreClient.registerDevice({ ...definition, screen: { ...definition.screen, textu
 const corner = { x: 0, y: 0, z: 0 };
 // @ts-expect-error -- a surface has four corners
 coreClient.registerDevice({ ...definition, keyHints: { corners: [corner, corner, corner] } });
+expect<Equal<typeof coreClient.toggleDevice, (this: void) => void>>();

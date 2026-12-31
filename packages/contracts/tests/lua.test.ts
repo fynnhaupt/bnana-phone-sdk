@@ -39,6 +39,7 @@ it('works for the client script of a device', () => {
   const lua = compile('tstl-device');
 
   assert.match(lua, /exports\["bnana-core"\]\.registerDevice\(phone\)/);
+  assert.match(lua, /exports\["bnana-core"\]\.toggleDevice\(\)/);
   assert.doesNotMatch(lua, /@bnana\/contracts/);
 });
 

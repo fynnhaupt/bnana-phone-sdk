@@ -108,8 +108,17 @@ export interface CoreClientExports {
    * Adds the device of the resource that calls this, or replaces the one it registered before. Core
    * opens nothing without one. Returns `false` if core refuses it, and prints why.
    *
+   * It is only for the devices of Bnana: core puts its page on no other texture than theirs, and
+   * takes each only from the resource it belongs to.
+   *
    * Core drops the device when that resource stops. When `bnana-core` starts again, it knows no
    * device any more, so the resource has to call this again then.
    */
   registerDevice(this: void, device: DeviceDefinition): boolean;
+  /**
+   * Opens the device of the resource that calls this, or closes it if it is open: for its command and
+   * key. If it can't open, core prints why. While the game has the keys, such as when the player
+   * walks with the viewfinder, it does nothing.
+   */
+  toggleDevice(this: void): void;
 }

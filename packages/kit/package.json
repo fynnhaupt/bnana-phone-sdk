@@ -1,7 +1,7 @@
 {
   "name": "@bnana/kit",
   "description": "The types and the Vite plugin for custom apps of Bnana for americasm.",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.3",
   "license": "MIT",
   "author": {
     "name": "Fynn Haupt",

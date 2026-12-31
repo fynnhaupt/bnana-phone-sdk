@@ -1,5 +1,6 @@
 import type { RegisteredApp } from './apps.js';
 import type { Action, Player, Result } from './basics.js';
+import type { DeviceDefinition } from './devices.js';
 import type { AdsDomain } from './domains/ads.js';
 import type { AlarmsDomain } from './domains/alarms.js';
 import type { BankDomain } from './domains/bank.js';
@@ -60,7 +61,7 @@ export interface News {
     event: Key,
     data: Domains[Name]['events'][Key]
   ): boolean;
-  /** Another character, or none any more. */
+  /** Another character, none any more, or other `devices` of the same one. */
   playerChanged(this: void, source: number): void;
   /** A notification that opens an app. It isn't saved. */
   notify(
@@ -95,7 +96,7 @@ export interface CoreExports extends News {
   getNearbyPlayers(this: void, source: number): Player[];
 }
 
-/** The exports of core on the client, for the client script of a custom app's resource. */
+/** The exports of core on the client, for the client scripts of custom apps and devices. */
 export interface CoreClientExports {
   /**
    * Sends news to the app of the resource that calls this, which gets it with `useResourceNews` of
@@ -103,4 +104,12 @@ export interface CoreClientExports {
    * `false` if the page of core can't get it, such as when the resource has no app.
    */
   sendToApp(this: void, name: string, data?: object): boolean;
+  /**
+   * Adds the device of the resource that calls this, or replaces the one it registered before. Core
+   * opens nothing without one. Returns `false` if core refuses it, and prints why.
+   *
+   * Core drops the device when that resource stops. When `bnana-core` starts again, it knows no
+   * device any more, so the resource has to call this again then.
+   */
+  registerDevice(this: void, device: DeviceDefinition): boolean;
 }

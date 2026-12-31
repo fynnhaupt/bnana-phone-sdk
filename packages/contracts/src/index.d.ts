@@ -1,4 +1,5 @@
 export type * from './basics.js';
+export type * from './devices.js';
 export type * from './identity.js';
 export type * from './domains/config.js';
 export type * from './domains/world.js';

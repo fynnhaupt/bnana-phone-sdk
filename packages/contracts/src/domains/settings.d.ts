@@ -1,5 +1,7 @@
 import type { Action, Empty, Time } from '../basics.js';
+import type { DeviceColor, DeviceId } from '../devices.js';
 
+/** The same on all devices of a character. */
 export interface Settings {
   theme: 'light' | 'dark' | 'automatic';
   isSilent: boolean;
@@ -21,16 +23,20 @@ export interface Settings {
   callVolume: number;
   ringtone: 'Classic' | 'Digital' | 'Arcade' | 'Guitar';
   notificationSound: 'Tap' | 'Chime' | 'Knock' | 'None';
-  /** Left out for the banana. */
-  wallpaperPhotoId?: string;
-  phoneColor: 'yellow' | 'white' | 'black';
   is24HourTime: boolean;
-  /** Whether the hints for the keys are shown next to the phone. */
-  hasKeyHints: boolean;
   /**
-   * The sounds of using the phone: keys, switches, unlocking and the shutter. Left out counts as on.
+   * The sounds of using a device: keys, switches, unlocking and the shutter. Left out counts as on.
    */
   hasTouchSounds?: boolean;
+}
+
+/** Each device has its own. */
+export interface DeviceSettings {
+  /** Left out for the banana. */
+  wallpaperPhotoId?: string;
+  color: DeviceColor;
+  /** Whether the hints for the keys are shown next to the device. */
+  hasKeyHints: boolean;
 }
 
 /** Has either `number` or, for a hidden caller, `callerId`. */
@@ -43,8 +49,10 @@ export interface Blocked {
 
 export interface SettingsDomain {
   snapshot: {
-    /** Left out for a new phone, which starts with the defaults. */
+    /** Left out for a new character, which starts with the defaults. */
     settings?: Settings;
+    /** One that is left out is new and starts with the defaults. */
+    devices: Partial<Record<DeviceId, DeviceSettings>>;
     blocked: Blocked[];
     /** At most 12 stations in the wheel. */
     radio?: { wheel: string[]; lastId: string };
@@ -52,8 +60,10 @@ export interface SettingsDomain {
     seenImpoundedIds: string[];
   };
   actions: {
-    /** All of them, so that leaving out the wallpaper means the banana. */
+    /** All of them. */
     save: Action<{ settings: Settings }>;
+    /** All of them for this device, so that leaving out the wallpaper means the banana. */
+    saveDevice: Action<{ device: DeviceId; settings: DeviceSettings }>;
     block: Action<{ blocked: Blocked }>;
     unblock: Action<{ id: string }>;
     saveRadio: Action<{ wheel: string[]; lastId: string }>;

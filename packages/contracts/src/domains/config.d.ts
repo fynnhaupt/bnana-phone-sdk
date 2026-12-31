@@ -1,6 +1,7 @@
 import type { AppColor, Empty, IconName, Time } from '../basics.js';
+import type { DeviceId } from '../devices.js';
 import type { HomeLayout } from './home.js';
-import type { Settings } from './settings.js';
+import type { DeviceSettings, Settings } from './settings.js';
 
 export type BuiltInAppId =
   | 'app-store'
@@ -93,10 +94,12 @@ export interface ConfigDomain {
     hiddenApps: AppId[];
     /** Which app opens for an action: its name, such as `photo.pick`, and the id of the app. */
     defaultApps?: Record<string, string>;
-    /** For a new phone. Left out, it is the layout of core. */
+    /** For a new device. Left out, it is the layout of core. */
     defaultLayout?: HomeLayout;
-    /** For a new phone and after a reset. What is left out is as in core. */
+    /** For a new character and after a reset. What is left out is as in core. */
     defaultSettings?: Partial<Settings>;
+    /** The same for what each device has of its own. For a new device and after a reset. */
+    defaultDeviceSettings?: Partial<Record<DeviceId, Partial<DeviceSettings>>>;
     catalogue: CatalogueApp[];
     services: Service[];
     sites: Site[];

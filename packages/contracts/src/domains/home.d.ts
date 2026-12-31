@@ -1,4 +1,5 @@
 import type { Action, Empty } from '../basics.js';
+import type { DeviceId } from '../devices.js';
 
 /** An app by its id, or a folder. The name has at most 12 characters, and it holds 9 apps. */
 export type HomeItem = string | { id: string; name: string; apps: string[] };
@@ -26,15 +27,18 @@ export interface HomeState {
 
 export interface HomeDomain {
   snapshot: {
-    /** Left out for a new phone. */
-    home?: HomeState;
-    /** Ids of the catalogue or of custom apps, in the order they were installed. */
+    /** The home screen of each device. One that is new is left out. */
+    homes: Partial<Record<DeviceId, HomeState>>;
+    /**
+     * Ids of the catalogue or of custom apps, in the order they were installed. The same on all
+     * devices.
+     */
     installed: string[];
-    /** Those whose badge is gone. */
+    /** Those whose badge is gone, on all devices. */
     seenApps: string[];
   };
   actions: {
-    save: Action<{ home: HomeState }>;
+    save: Action<{ device: DeviceId; home: HomeState }>;
     install: Action<{ appId: string }, Empty, 'app-gone'>;
     remove: Action<{ appId: string }>;
     markSeen: Action<{ appId: string }>;

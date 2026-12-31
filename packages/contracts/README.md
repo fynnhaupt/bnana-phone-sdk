@@ -32,7 +32,8 @@ Everything comes from the one entry `@bnana/contracts`:
 | `AdapterExports`                                  | The exports of `bnana-data` for the adapter                                                       |
 | `PublicExports`, `PublicEvents`, `ServiceExports` | The exports and events of `bnana-data` for any other server script                                |
 | `CoreExports`, `DataResource`                     | The exports of core for the data resource, and what that one registers                            |
-| `CoreClientExports`                               | The exports of core on the client, for the client script of a custom app                          |
+| `CoreClientExports`                               | The exports of core on the client, for the client scripts of custom apps and devices              |
+| `DeviceDefinition`                                | What the resource of a device registers with `registerDevice`                                     |
 | `CustomApp`                                       | What the resource of a custom app registers with `registerApp`                                    |
 
 Times are Unix milliseconds and amounts whole dollars. What is missing is left out, as Lua has no `null` in a table.
@@ -79,6 +80,8 @@ exports['bnana-data'].provide('config', config);
 
 Import with `import type`: there is nothing to import at runtime.
 
+`identity` says with `devices` which devices a character owns, such as `['phone']`. Without it, or with an empty list, the character has none and nothing opens. The character keeps the number either way.
+
 ## Another resource
 
 A job or a shop uses the same declaration with `PublicExports & ServiceExports` in place of `AdapterExports`:
@@ -93,6 +96,68 @@ interface AmericasmServerExports extends AmericasmDefineExports<{
 Calls to a service of the server, such as 911, come as the event `bnana-data:serviceCall`, and the script says with `routeCall` with whom it rings. If that player doesn't take the call, `bnana-data:serviceCallDeclined` tells the script, which can then route it to somebody else.
 
 `sendMessage` takes a `SendableContent`: everything that can be in a message except a payment. Only the data resource writes one, after the bank has booked the money.
+
+## A device
+
+`bnana-core` opens nothing by itself: a device is a resource of its own, such as `bnana-phone`. It streams the models and textures, and its client script tells core their names and measures. Declare the export in a `.d.ts` file:
+
+```ts
+interface AmericasmClientExports extends AmericasmDefineExports<{
+  'bnana-core': import('@bnana/contracts').CoreClientExports;
+}> {}
+```
+
+Then register it, when the resource starts and again when `bnana-core` does:
+
+```ts
+import type { DeviceDefinition } from '@bnana/contracts';
+
+const phone: DeviceDefinition = {
+  contract: 1,
+  id: 'phone',
+  models: {
+    own: 'my_phone_self',
+    others: { black: 'my_phone_black', white: 'my_phone_white', yellow: 'my_phone_yellow' }
+  },
+  textures: {
+    pack: 'my_phone',
+    body: { black: 'body_black', white: 'body_white', yellow: 'body_yellow' },
+    home: 'home',
+    keyHints: 'key_hints'
+  },
+  screen: {
+    texture: '0x76bb9bc0e95902f1',
+    material: 2,
+    slot: 6,
+    corners: [
+      { x: -0.039, y: -0.01, z: 0.094 },
+      { x: 0.039, y: -0.01, z: 0.094 },
+      { x: 0.039, y: -0.01, z: -0.074 },
+      { x: -0.039, y: -0.01, z: -0.074 }
+    ]
+  },
+  keyHints: {
+    corners: [
+      { x: 0.042, y: -0.01, z: 0.094 },
+      { x: 0.085, y: -0.04, z: 0.094 },
+      { x: 0.085, y: -0.04, z: -0.074 },
+      { x: 0.042, y: -0.01, z: -0.074 }
+    ]
+  }
+};
+
+exports['bnana-core'].registerDevice(phone);
+
+AddEventHandler('onClientResourceStart', (resource) => {
+  if (resource === 'bnana-core') exports['bnana-core'].registerDevice(phone);
+});
+```
+
+`registerDevice` returns `false` if core refuses the device, and prints why. Core drops it when its resource stops. Start it after `bnana-core`, as it calls an export of it.
+
+No version of `bnana-core` has this export yet: it comes with the next one.
+
+What a player sets up is saved for each device: the home screen in `homes` of `home`, and the wallpaper, colour and key hints in `devices` of `settings`. An adapter can give defaults for these settings with `defaultDeviceSettings` of `config`. All other data is the same on all of them.
 
 ## A custom app
 

@@ -333,6 +333,11 @@ expect<Equal<Domains['home']['snapshot']['homes'], Partial<Record<DeviceId, Home
 expect<
   Equal<Domains['home']['actions']['save']['payload'], { device: DeviceId; home: HomeState }>
 >();
+type SaveHome = Domains['home']['actions']['save']['payload'];
+// @ts-expect-error -- it has to say which device
+export const saveHome: SaveHome = { home: {} as HomeState };
+// @ts-expect-error -- no such device
+export const watchHome: Domains['home']['snapshot']['homes'] = { watch: {} as HomeState };
 export const newDevice: Domains['home']['snapshot'] = { homes: {}, installed: [], seenApps: [] };
 
 expect<
@@ -374,6 +379,11 @@ coreClient.registerDevice({ ...definition, contract: 2 });
 coreClient.registerDevice({ ...definition, id: 'watch' });
 // @ts-expect-error -- every colour needs a model
 coreClient.registerDevice({ ...definition, models: { own: 'a', others: { black: 'b' } } });
+coreClient.registerDevice({
+  ...definition,
+  // @ts-expect-error -- every colour needs a texture, too
+  textures: { ...definition.textures, body: { black: 'a', white: 'b' } }
+});
 // @ts-expect-error -- the hash is text, as it has more digits than a number of JavaScript keeps
 coreClient.registerDevice({ ...definition, screen: { ...definition.screen, texture: 0x76bb } });
 const corner = { x: 0, y: 0, z: 0 };

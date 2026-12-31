@@ -146,12 +146,16 @@ const phone: DeviceDefinition = {
   }
 };
 
-export function registerPhone(this: void): void {
-  exports['bnana-core'].registerDevice(phone);
-}
+exports['bnana-core'].registerDevice(phone);
+
+AddEventHandler('onClientResourceStart', (resource) => {
+  if (resource === 'bnana-core') exports['bnana-core'].registerDevice(phone);
+});
 ```
 
-`registerDevice` returns `false` if core refuses the device, and prints why. Core drops it when its resource stops.
+`registerDevice` returns `false` if core refuses the device, and prints why. Core drops it when its resource stops. Start it after `bnana-core`, as it calls an export of it.
+
+No version of `bnana-core` has this export yet: it comes with the next one.
 
 What a player sets up is saved for each device: the home screen in `homes` of `home`, and the wallpaper, colour and key hints in `devices` of `settings`. All other data is the same on all of them.
 

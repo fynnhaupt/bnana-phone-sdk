@@ -15,7 +15,7 @@ export interface Identity {
 
 export interface IdentityProvider {
   contract: 1;
-  /** Nothing while no character is chosen. For one without a device, leave `devices` empty. */
+  /** Nothing while no character is chosen. One without a device has an empty list in `devices`. */
   load: (this: void, source: number) => Identity | undefined;
   /** Also finds characters who aren't on the server. */
   findByNumber: (this: void, number: string) => string | undefined;

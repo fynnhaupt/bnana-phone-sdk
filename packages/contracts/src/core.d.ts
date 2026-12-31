@@ -61,7 +61,7 @@ export interface News {
     event: Key,
     data: Domains[Name]['events'][Key]
   ): boolean;
-  /** Another character, or none any more. */
+  /** Another character, none any more, or other `devices` of the same one. */
   playerChanged(this: void, source: number): void;
   /** A notification that opens an app. It isn't saved. */
   notify(

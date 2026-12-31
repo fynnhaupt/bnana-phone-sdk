@@ -29,7 +29,10 @@ export interface HomeDomain {
   snapshot: {
     /** The home screen of each device. One that is new is left out. */
     homes: Partial<Record<DeviceId, HomeState>>;
-    /** The same on all devices. Ids of the catalogue or of custom apps, in the order they were installed. */
+    /**
+     * Ids of the catalogue or of custom apps, in the order they were installed. The same on all
+     * devices.
+     */
     installed: string[];
     /** Those whose badge is gone, on all devices. */
     seenApps: string[];

@@ -34,6 +34,8 @@ const phone: DeviceDefinition = {
   }
 };
 
-export function registerPhone(this: void): void {
-  exports['bnana-core'].registerDevice(phone);
-}
+exports['bnana-core'].registerDevice(phone);
+
+AddEventHandler('onClientResourceStart', (resource) => {
+  if (resource === 'bnana-core') exports['bnana-core'].registerDevice(phone);
+});

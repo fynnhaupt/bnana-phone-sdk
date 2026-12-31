@@ -11,8 +11,10 @@ A custom app is a resource of its own. It has no page: it brings one JavaScript 
 ## Installation
 
 ```sh
-pnpm add -D @bnana/kit @types/react typescript vite
+pnpm add -D "@bnana/kit@^0.1.0-rc.3" @types/react typescript vite
 ```
+
+Name a version, as there are only release candidates so far: without one, npm may give you another than the newest.
 
 You don't need `react` itself, unless a package you use asks for it.
 

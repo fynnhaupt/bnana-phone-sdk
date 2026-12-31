@@ -13,8 +13,10 @@ Types only: the package contains no runtime code. It needs no game, Node or DOM 
 ## Installation
 
 ```sh
-pnpm add -D @bnana/contracts
+pnpm add -D "@bnana/contracts@^0.1.0-rc.3"
 ```
+
+Name a version, as there are only release candidates so far: without one, npm may give you another than the newest.
 
 It needs TypeScript 5.4 or newer, and `moduleResolution` set to `bundler`, `node16` or `nodenext`.
 

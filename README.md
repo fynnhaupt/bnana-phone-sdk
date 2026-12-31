@@ -57,12 +57,7 @@ The repository is in [prerelease mode](https://changesets.dev/guide/prereleases)
 
 The workflow logs in to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. On npmjs.com, each package names this repository, the workflow file `deploy.yaml` and the environment `Deploy` as its trusted publisher.
 
-npm only lets you set that up for a package that exists. So until both packages have it, the workflow also passes a token, the secret `FIRST_PUSH_SECRET` of the environment `Deploy`. pnpm tries trusted publishing first and takes the token only where that fails. For each of the two packages:
-
-1. Merge to `main`, so that the Deploy workflow publishes it. If npm keeps it under **Staged Packages** and only shows a placeholder, `0.0.0-stage`, approve it there.
-2. In its settings on npmjs.com, add a trusted publisher: GitHub Actions, the repository `fynnhaupt/bnana-sdk`, the workflow file `deploy.yaml` and the environment `Deploy`.
-
-Then delete the secret on GitHub and the token on npmjs.com, and take the parts marked "first publish" out of `deploy.yaml`, and these steps out of here.
+npm only lets you set that up for a package that exists, so a new package needs a token for its first version.
 
 ## License
 
